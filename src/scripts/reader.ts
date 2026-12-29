@@ -7,6 +7,9 @@ const compact = matchMedia('(max-width: 960px)')
 const links = Array.from(toc?.querySelectorAll('a') ?? [])
 const titles = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!)
 let current = -1
+let positions: number[] = []
+let distance = 0
+let dirty = true
 
 function fitToc() {
     if (toc) toc.open = !compact.matches
@@ -18,10 +21,15 @@ toc?.addEventListener('click', event => {
 })
 
 function updateReadingPosition() {
-    const distance = scrollY + body.getBoundingClientRect().bottom - innerHeight
-    const fraction = distance > 0 ? scrollY / distance : 0
+    const y = scrollY
+    if (dirty) {
+        positions = titles.map(title => title.getBoundingClientRect().top + y)
+        distance = y + body.getBoundingClientRect().bottom - innerHeight
+        dirty = false
+    }
+    const fraction = distance > 0 ? y / distance : 0
+    const next = positions.findLastIndex(top => top < y + 145)
     progress.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`
-    const next = titles.findLastIndex(title => title.getBoundingClientRect().top < 145)
     if (next === current) return
     links[current]?.removeAttribute('aria-current')
     current = next
@@ -43,21 +51,45 @@ function schedule() {
         updateReadingPosition()
     })
 }
-new ResizeObserver(schedule).observe(body)
+function measure() {
+    dirty = true
+    schedule()
+}
+const layout = new ResizeObserver(measure)
+layout.observe(body)
+if (toc) layout.observe(toc)
 window.addEventListener('scroll', schedule, { passive: true })
-window.addEventListener('resize', schedule)
+window.addEventListener('resize', measure)
 schedule()
 
-// Only overflowing regions need a keyboard scroll stop. Recheck as fonts and breakpoints change.
-const scrollables = body.querySelectorAll<HTMLElement>('pre,table,.katex-display')
+// Don't force layout of all deferred formulas and listings to check keyboard access.
+const nearby = new Set<HTMLElement>()
 function updateScrollStops() {
-    scrollables.forEach(element => {
-        if (element.scrollWidth > element.clientWidth) element.tabIndex = 0
-        else element.removeAttribute('tabindex')
+    const overflowing = new Set([...nearby].filter(element => element.scrollWidth > element.clientWidth))
+    nearby.forEach(element => {
+        if (overflowing.has(element)) {
+            if (element.tabIndex !== 0) element.tabIndex = 0
+        } else if (element !== document.activeElement) element.removeAttribute('tabindex')
     })
 }
-new ResizeObserver(updateScrollStops).observe(body)
-document.fonts.ready.then(updateScrollStops)
+const widths = new ResizeObserver(updateScrollStops)
+const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+        const element = entry.target as HTMLElement
+        if (entry.isIntersecting) {
+            nearby.add(element)
+            widths.observe(element)
+        } else {
+            if (nearby.delete(element)) element.tabIndex = 0
+            widths.unobserve(element)
+        }
+    }
+}, { rootMargin: '360px 0px' })
+body.querySelectorAll('pre,table,.katex-display').forEach(el => visibility.observe(el))
+document.fonts.addEventListener('loadingdone', () => {
+    measure()
+    updateScrollStops()
+})
 
 body.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach(button => {
     const block = button.closest('.code-block')!
@@ -94,7 +126,7 @@ body.querySelectorAll('img').forEach((image, i) => {
     image.setAttribute('role', 'button')
     image.setAttribute('aria-label', '查看大图，' + caption)
     image.addEventListener('click', () => {
-        preview.src = image.currentSrc || image.src
+        preview.src = image.src
         preview.alt = caption
         viewer.showModal()
     })

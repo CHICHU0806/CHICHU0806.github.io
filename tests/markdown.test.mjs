@@ -58,3 +58,11 @@ test('Image queries are kept in URLs, never in file names', async () => {
     assert.match(code, /src="\/blog\/images\/[^"]+\.png\?v=2"/)
     assert.match(code, /src="\/\/example\.org\/photo.jpg"/)
 })
+
+test('Offscreen formulas, code and tables can be reached with a keyboard before hydration', async () => {
+    const source = ['$$x^2$$', '```c\nint main(void);\n```', '| a | b |\n|---|---|\n| 1 | 2 |'].join('\n\n')
+    const { code } = await md.render(source)
+    assert.match(code, /<span tabindex="0" class="katex-display" style="--math-height:/)
+    assert.match(code, /<pre tabindex="0" style="--rows:1">/)
+    assert.match(code, /<table tabindex="0">/)
+})

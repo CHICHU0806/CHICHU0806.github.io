@@ -13,6 +13,19 @@ dist
 dist-ssr
 *.local
 
+# Only finished, flat media belongs in the public site.
+*.[uU][sS][dD]*
+*.[sS][tT][eE][pP]
+*.[sS][tT][pP]
+*.[sS][tT][lL]
+*.obj
+*.glb
+*.gltf
+*.fbx
+*.blend*
+*.npz
+*.urdf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -22,21 +22,29 @@ const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.sit
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
         <title>{fullTitle}</title>
         <meta name="description" content={description} />
         <meta name="author" content={site.name} />
         {noindex && <meta name="robots" content="noindex" />}
         {canonical && <link rel="canonical" href={canonical} />}
+        {canonical && <meta property="og:url" content={canonical} />}
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={description} />
         <meta property="og:type" content={article ? 'article' : 'website'} />
         <meta property="og:site_name" content={site.name} />
         <link rel="icon" type="image/png" href={url('mark.png')} />
+        {!article && <link rel="preload" href={url('fonts/noto-serif-sc-700.woff2')} as="font" type="font/woff2" crossorigin />}
         <script is:inline>
-            document.documentElement.classList.add('js')
-            try {
-                if (localStorage.getItem('chichu:theme') === 'dark') document.documentElement.dataset.theme = 'dark'
-            } catch {}
+            // Resolve the initial paint before loading the interactive controls.
+            {
+                const root = document.documentElement
+                root.classList.add('js')
+                let saved
+                try { saved = localStorage.getItem('chichu:theme') } catch {}
+                root.dataset.theme = saved === 'dark' || saved === 'light'
+                    ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+            }
         </script>
         <slot name="head" />
     </head>

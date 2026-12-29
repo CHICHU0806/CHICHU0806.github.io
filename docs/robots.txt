@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chichu0806.github.io/sitemap.xml

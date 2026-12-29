@@ -34,7 +34,7 @@ const groupLink = isPost ? seriesUrl(entry.data.series) : url('projects/')
         </header>
         {sections.length > 0 && (
             <aside>
-                <details class="toc" open>
+                <details class="toc">
                     <summary><Icon name="list" size={17} /> 目录 <Icon name="down" size={16} /></summary>
                     <nav aria-label="文章目录">
                         {sections.map(({ slug, depth, text }) => (

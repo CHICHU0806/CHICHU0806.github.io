@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro'
+---
+<button class="icon-button" id="theme" type="button" aria-label="深色模式" aria-pressed="false">
+    <Icon name="moon" />
+    <Icon name="sun" />
+</button>
+
+<script>
+    const root = document.documentElement
+    const toggle = document.querySelector<HTMLButtonElement>('#theme')!
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const key = 'chichu:theme'
+    let sessionTheme: string | undefined
+
+    function apply(dark: boolean) {
+        root.dataset.theme = dark ? 'dark' : 'light'
+        toggle.setAttribute('aria-pressed', String(dark))
+        toggle.title = dark ? '切换到浅色模式' : '切换到深色模式'
+    }
+
+    function sync() {
+        let saved = sessionTheme
+        try { saved ??= localStorage.getItem(key) ?? undefined } catch {}
+        apply(saved === 'dark' || (saved !== 'light' && system.matches))
+    }
+
+    function change() {
+        const dark = root.dataset.theme !== 'dark'
+        apply(dark)
+        try { localStorage.setItem(key, root.dataset.theme!) }
+        catch { sessionTheme = root.dataset.theme }
+    }
+
+    sync()
+    system.addEventListener('change', sync)
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('storage', event => {
+        if (event.key === key || event.key === null) sync()
+    })
+    toggle.addEventListener('click', () => {
+        if (!document.startViewTransition || reduced.matches) return change()
+        if (root.hasAttribute('data-switching')) return
+        const rect = toggle.getBoundingClientRect()
+        root.style.setProperty('--switch-x', rect.left + rect.width / 2 + 'px')
+        root.style.setProperty('--switch-y', rect.top + rect.height / 2 + 'px')
+        root.setAttribute('data-switching', '')
+        const transition = document.startViewTransition(change)
+        transition.finished.finally(() => {
+            root.removeAttribute('data-switching')
+            root.style.removeProperty('--switch-x')
+            root.style.removeProperty('--switch-y')
+        })
+    })
+</script>
+
+<style>
+    #theme :global(svg) {
+        grid-area: 1 / 1;
+        transition: transform .32s, opacity .2s;
+    }
+    :global([data-theme=dark]) #theme :global(.icon-moon),
+    :global(html:not([data-theme=dark])) #theme :global(.icon-sun) {
+        transform: scale(.45) rotate(-80deg);
+        opacity: 0;
+    }
+    :global([data-theme=dark]) #theme :global(.icon-sun) { color: var(--gold) }
+</style>
+
+<style is:global>
+    html[data-switching]::view-transition-old(root),
+    html[data-switching]::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+    html[data-switching]::view-transition-new(root) {
+        animation: daylight .46s cubic-bezier(.28,.65,.34,1) both;
+    }
+    @keyframes daylight {
+        from { clip-path: circle(0 at var(--switch-x) var(--switch-y)) }
+        to { clip-path: circle(145vmax at var(--switch-x) var(--switch-y)) }
+    }
+</style>

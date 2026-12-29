@@ -4,7 +4,7 @@ import PostList from '../components/PostList.astro'
 import ProjectList from '../components/ProjectList.astro'
 import SectionHead from '../components/SectionHead.astro'
 import Icon from '../components/Icon.astro'
-import Gyroscope from '../components/gyroscope/Gyroscope.astro'
+import MotionStudy from '../components/motion/MotionStudy.astro'
 import { site } from '../data/site'
 import { getPosts, getProjects } from '../lib/content'
 import { url } from '../lib/links'
@@ -43,7 +43,7 @@ const featured = projects.filter(project => project.data.featured).slice(0, 2)
                 <a href={url('projects/')} class="text-link">查看项目 <Icon name="diagonal" size={16} /></a>
             </div>
         </div>
-        <Gyroscope />
+        <MotionStudy />
     </section>
     <section class="latest">
         <SectionHead title="最近文章" label="全部文章" href={url('posts/')} />
@@ -61,9 +61,9 @@ const featured = projects.filter(project => project.data.featured).slice(0, 2)
     .hero {
         display: grid;
         align-items: center;
-        grid-template-columns: 1.12fr 1fr;
+        grid-template-columns: 1.08fr minmax(0, 1fr);
         min-height: clamp(510px, 43.5vw, 630px);
-        padding: 40px 0 68px;
+        padding: 22px 0 60px;
         gap: 12px;
     }
     .motto {
@@ -98,11 +98,11 @@ const featured = projects.filter(project => project.data.featured).slice(0, 2)
     .hero-links .text-link:hover { color: var(--purple) }
     .featured { margin-top: clamp(74px, 7vw, 108px) }
     @media (min-width: 731px) and (max-width: 990px) {
-        .hero { grid-template-columns: 1.2fr 1fr }
+        .hero { grid-template-columns: 1.12fr minmax(0, 1fr) }
         .bio { font-size: 15px }
     }
     @media (max-width: 730px) {
-        .hero { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 52px 0 50px }
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 45px 0 46px }
         h1 { font-size: clamp(46px, 13vw, 76px); margin-block: 14px 18px }
         .bio { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.9 }
         .hero-links { margin-top: 25px; gap: 28px }

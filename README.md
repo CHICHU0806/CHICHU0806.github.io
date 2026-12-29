@@ -49,7 +49,7 @@ draft: true
 - `tags`、`order`、`featured`、`draft` 可省略。默认标签为空、没有编号、非精选、公开。首页显示最近三篇文章，`featured: true` 的文章同时进入精选页。
 - 页面标题由 `title` 生成，正文从 `##` 开始。二至四级标题进入阅读目录。用美元符号写行内公式，用一对双美元符号包围独立公式。代码围栏后写语言名，例如 `cpp`。原始 HTML 会被转义。
 
-把图片放在 `public/images/` 下。正文引用从 `/images/` 开始，构建时会补上站点子路径和本地图片尺寸。两张图写在同一段会并排显示。
+把图片放在 `public/images/` 下。正文引用从 `/images/` 开始，构建时会补上站点子路径和本地图片尺寸。两张图写在同一段会并排显示。保留原始截图，构建会生成适合阅读栏的 WebP 候选。点开大图时读取原图。
 
 ```markdown
 ![接线图](/images/posts/demo/wiring.png) ![实验结果](/images/posts/demo/result.png)
@@ -70,14 +70,33 @@ draft: true
 | 内容字段 | [content.config.ts](src/content.config.ts) | 加载文章与项目，校验日期、栏目、必填项和未知字段 |
 | 排序与关联 | [content.ts](src/lib/content.ts) | 过滤草稿、生成系列顺序、解析项目关联 |
 | 网址 | [pages](src/pages) 和 [links.ts](src/lib/links.ts) | 文件路由、稳定的详情地址、统一处理部署前缀 |
+| 站点地图 | [sitemap.mjs](src/lib/sitemap.mjs) | 从 Astro 的构建结果生成 sitemap.xml，根目录部署时一并生成 robots.txt |
 | 正文 | [markdown-processor.js](src/lib/markdown-processor.js) 和 [markdown.js](src/lib/markdown.js) | 构建时生成标题锚点、代码高亮、KaTeX、图片尺寸 |
 | 布局与视觉 | [layouts](src/layouts)、[components](src/components)、[theme.css](src/theme.css)、[styles](src/styles) | 共用页面框架、文章阅读布局、组件、紫金配色与正文排版 |
+| 日夜切换 | [Site.astro](src/layouts/Site.astro)、[ThemeSwitch.astro](src/components/ThemeSwitch.astro) | 首屏确定颜色，按钮管理切换、系统偏好、跨标签同步和动效 |
+| 正文插图 | [responsive-images.mjs](src/lib/responsive-images.mjs) | 只处理静态构建中的正文图片，按内容缓存尺寸候选 |
 | 搜索 | [索引生成](src/pages/search.json.ts)、[匹配规则](src/lib/search.ts)、[交互](src/scripts/search.ts) | 首次打开搜索时下载标题、系列或项目分组、摘要、标签和章节索引，不下载正文 |
 | 阅读交互 | [reader.ts](src/scripts/reader.ts) | 阅读进度、目录跟随、代码复制和图片放大 |
-| 首页演示 | [gyroscope](src/components/gyroscope) | 独立的 WebGL2 几何、材质和交互，其他页面不加载 |
-| 回归测试 | [tests](tests) | 路由、内部链接、图片、标题、系列顺序、搜索、公式、代码和陀螺仪几何 |
+| 首页演示 | [MotionStudy.astro](src/components/motion/MotionStudy.astro)、[playback.ts](src/components/motion/playback.ts)、[timeline.ts](src/components/motion/timeline.ts) | 画面和控件、播放与可见性、时间和帧换算 |
+| 回归测试 | [tests](tests) | 路由、内部链接、响应式资源、标题、系列顺序、搜索、公式、代码、媒体边界和逐帧定位 |
 
-搜索支持 `Ctrl / ⌘ + K` 或 `/`，空格分隔的关键词可以分布在不同字段或章节。命中单个章节时直接定位到该标题。无 JavaScript 时仍可通过普通链接浏览文章、项目、系列、目录、公式和代码。首页在 WebGL2 不可用时显示静态线稿，系统开启减弱动效时默认暂停旋转。
+搜索支持 `Ctrl / ⌘ + K` 或 `/`，空格分隔的关键词可以分布在不同字段或章节。命中单个章节时直接定位到该标题。无 JavaScript 时仍可通过普通链接浏览文章、项目、系列、目录、公式和代码。
+
+## 首页运动学演示
+
+这是一次离线解算和渲染的串联腿跳跃，用来观察机构运动。没有在网页里运行策略，也没有使用实机跳跃录像。两个机位固定，前侧能看到整车和接地阴影，正侧的标记跟随轮轴。马头和红色识别条是展示涂装。
+
+- [展示素材](src/assets/motion) 只保留一张 WebP 首帧和两条无声 H.264 回放。建站、安装依赖和部署都不需要机器人模型、渲染器或训练环境。原始模型、几何网格、标定值和逐帧姿态保留在站点仓库外。
+- 两条回放同为 144 帧、30 fps，默认以实际动作时间的 0.25 倍速播放。选择速度可以切换到 0.5 倍或原速。拖动进度条或用左右方向键逐帧查看，切换视角保留进度。换素材时要同时核对时间轴和相位测试。
+- 浏览器先显示静态线稿，再根据页面和展示区是否可见决定是否播放。第二个视角按需加载。浏览器报告减少动态效果、省流量或慢速网络时，等待手动播放。没有脚本或不支持视频时仍保留静态画面。
+
+## 性能与验收
+
+正文里的本地 PNG、JPEG 和 WebP 在构建后按需生成 800、1440 像素宽的候选，尺寸不超过原图。原尺寸候选使用无损压缩，大于等于源文件的候选会被丢弃。缓存位于 Astro 的构建缓存目录，修改编码规则时同步更新缓存版本。原图和候选都在发布目录，访客只需下载设备选中的尺寸。
+
+数学页保留 KaTeX 的 HTML 和 MathML，只输出 WOFF2 数学字体。公式和代码块在构建时估算占位高度，支持 `content-visibility` 的浏览器可以推迟离屏排版。阅读器在滚动时使用缓存的标题位置，只检查视口附近的横向滚动区。
+
+发布前除了执行 `npm.cmd run verify`，还应在浏览器检查手机和桌面布局、日夜切换、帧定位、切换视角、长文末尾的目录链接、图片放大和代码复制。首次访问遵循系统配色，手动选择保存在 `chichu:theme`。系统要求减少动态效果时跳过主题扩散动画。
 
 ## 静态部署
 

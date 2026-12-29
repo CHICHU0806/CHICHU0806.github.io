@@ -32,6 +32,17 @@ function inspect(file) {
             }
             if (attr.src) links.push(attr.src)
             if (attr['data-src']) links.push(attr['data-src'])
+            if (attr.srcset) {
+                for (const item of attr.srcset.split(',')) {
+                    const [url, size] = item.trim().split(/\s+/)
+                    assert.match(size, /^[1-9]\d*w$/, file + ' invalid srcset')
+                    links.push(url)
+                }
+            }
+            if (node.tagName === 'style') {
+                const css = node.childNodes.map(node => node.value).join('')
+                for (const [, href] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) links.push(href)
+            }
             if (node.tagName === 'img' && attr.src?.includes('/images/')) {
                 assert(Number(attr.width) > 0 && Number(attr.height) > 0, file + ' image without dimensions')
                 assert('alt' in attr, file + ' image without alt')
@@ -68,6 +79,19 @@ test('The original public entries have real HTML pages', () => {
         ...['0-2', '1-1', '2-1', '2-2', '3-1', '3-2'].map(id => 'posts/' + id + '/index.html')]
     for (const file of routes) assert(pages.has(file), file)
     assert(files.has('.nojekyll'))
+})
+
+test('The sitemap contains the canonical URL of each indexable page exactly once', () => {
+    const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+    const expected = []
+    for (const { html } of pages.values()) {
+        const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+        if (canonical) expected.push(canonical)
+        else assert(html.includes('name="robots" content="noindex"'))
+    }
+    assert.deepEqual(urls.sort(), expected.sort())
+    assert.equal(new Set(urls).size, urls.length)
+    if (base === '/') assert(read('robots.txt').includes('Sitemap: ' + new URL('sitemap.xml', urls[0])))
 })
 
 test('Every page has one title, one main heading and valid internal links, assets and anchors', () => {
@@ -133,4 +157,45 @@ test('The homepage stays independent of article code and math assets', () => {
     assert(pages.get('posts/3-1/index.html').links.some(href => href.includes('/katex.min.')))
     assert(!pages.get('posts/0-2/index.html').links.some(href => href.includes('/katex.min.')))
     assert(pages.get('posts/1-1/index.html').html.includes('data-copy-code'))
+})
+
+test('Only the homepage references replay media, and neither angle preloads', () => {
+    const home = pages.get('index.html')
+    const videos = [...home.html.matchAll(/<video\b([^>]*)>/g)]
+    assert.equal(videos.length, 2)
+    for (const [, attrs] of videos) {
+        assert.match(attrs, /data-src="[^"]+\.mp4"/)
+        assert.match(attrs, /preload="none"/)
+        assert.match(attrs, /\bplaysinline\b/)
+        assert.match(attrs, /\bmuted\b/)
+        assert.doesNotMatch(attrs, /\s(src=|autoplay\b)/)
+    }
+    assert.match(home.html, /<img [^>]*srcset="[^"]+\.webp \d+w[^"]*"/)
+    for (const [page, data] of pages) {
+        if (page !== 'index.html') assert(!data.links.some(link => link.endsWith('.mp4')), page)
+    }
+})
+
+test('The published tree excludes model sources, mesh exports and intermediate data', () => {
+    for (const file of files) {
+        assert.doesNotMatch(file, /\.(?:usd\w*|stp|step|obj|stl|gltf|glb|urdf|fbx|blend\d*|ply|np[yz]|py|pt|ckpt)$/i)
+    }
+    for (const name of ['jump', 'profile']) {
+        const path = [...files].find(path => path.startsWith('assets/' + name + '.') && path.endsWith('.mp4'))
+        assert(path)
+        const video = readFileSync(new URL(path, dir))
+        assert(video.length <= 700 * 1024, name + ' exceeds the replay budget')
+        assert(video.indexOf('moov') > 0 && video.indexOf('moov') < video.indexOf('mdat'), name + ' fast start')
+        assert(video.includes('avc1') && !video.includes('soun'), name + ' must be a silent H.264 clip')
+    }
+})
+
+test('Articles keep the original screenshot, responsive alternatives and accessible mathematics', () => {
+    const tools = pages.get('posts/0-2/index.html')
+    assert(tools.links.some(link => link.endsWith('.png') && link.includes('/images/posts/')))
+    assert(tools.links.some(link => link.endsWith('.webp') && link.includes('/responsive-images/')))
+    const math = pages.get('posts/3-2/index.html')
+    assert(math.tags.includes('math'))
+    assert.match(math.html, /class="katex-display" style="--math-height:/)
+    assert(![...files].some(file => /KaTeX_.*\.(woff|ttf)$/.test(file)))
 })

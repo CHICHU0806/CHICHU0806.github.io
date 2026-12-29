@@ -2,6 +2,7 @@
 import { nav, site } from '../data/site'
 import { url } from '../lib/links'
 import Icon from './Icon.astro'
+import ThemeSwitch from './ThemeSwitch.astro'
 
 const current = Astro.url.pathname.replace(/index\.html$/, '')
 const active = (path: string) => path ? current.startsWith(url(path)) : current === url()
@@ -22,31 +23,10 @@ const active = (path: string) => path ? current.startsWith(url(path)) : current 
                     aria-label="搜索文章和项目" aria-keyshortcuts="Control+k Meta+k /" title="搜索 (Ctrl / ⌘ K)">
                 <Icon name="search" />
             </button>
-            <button class="icon-button" id="theme" type="button" aria-label="深色模式" aria-pressed="false">
-                <Icon name="moon" />
-                <Icon name="sun" />
-            </button>
+            <ThemeSwitch />
         </div>
     </div>
 </header>
-
-<script>
-    const root = document.documentElement
-    const toggle = document.querySelector<HTMLButtonElement>('#theme')!
-    function setTheme(dark: boolean) {
-        root.dataset.theme = dark ? 'dark' : 'light'
-        toggle.setAttribute('aria-pressed', String(dark))
-        toggle.title = dark ? '切换到浅色模式' : '切换到深色模式'
-    }
-    setTheme(root.dataset.theme === 'dark')
-    toggle.addEventListener('click', () => {
-        setTheme(root.dataset.theme !== 'dark')
-        try { localStorage.setItem('chichu:theme', root.dataset.theme!) } catch { /* Session only */ }
-    })
-    window.addEventListener('pageshow', () => {
-        try { setTheme(localStorage.getItem('chichu:theme') === 'dark') } catch { /* No storage */ }
-    })
-</script>
 
 <style>
     .site-header {
@@ -94,8 +74,6 @@ const active = (path: string) => path ? current.startsWith(url(path)) : current 
     nav a[aria-current]::after, nav a:hover::after { transform: translateX(-50%) scaleX(1) }
     .tools { gap: 6px; margin-left: 38px }
     .tools::before { content:''; height: 19px; width: 1px; background: var(--line); margin-right: 18px }
-    :global([data-theme=dark]) #theme :global(.icon-moon),
-    :global(html:not([data-theme=dark])) #theme :global(.icon-sun) { display: none }
     @media (max-width: 730px) {
         .wordmark { gap: 8px; font-size: 16px }
         .horse { width: 26px; height: 30px }

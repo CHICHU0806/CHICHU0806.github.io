@@ -47,6 +47,26 @@ md.renderer.rules.image = function (tokens, idx, options, env, self) {
 
 md.use(texmath, { engine: katex, delimiters: 'dollars' })
 
+// A horizontal scroller must be reachable even before it is measured or without JS.
+// The reader removes redundant tab stops once the content fits the viewport.
+md.renderer.rules.table_open = () => '<table tabindex="0">\n'
+
+// KaTeX encodes each display segment's ascent and descent in its invisible strut.
+// Reserve that space while the browser skips offscreen formula layout. Unknown
+// markup and explicit line breaks keep their natural, eagerly measured height.
+function reserveFormula(html) {
+    if (html.includes('class="mspace newline"')) return html
+    const struts = /class="base"><span class="strut" style="height:([\d.]+)em;(?:vertical-align:([-\d.]+)em;)?"/g
+    let ascent = 0, descent = 0
+    for (const [, height, offset = '0'] of html.matchAll(struts)) {
+        ascent = Math.max(ascent, Number(height) + Number(offset))
+        descent = Math.max(descent, -Number(offset))
+    }
+    if (!ascent) return html
+    const lines = Math.max(0.95, ascent) + Math.max(0.33, descent)
+    return html.replace('class="katex-display"', 'class="katex-display" style="--math-height:' + lines.toFixed(3) + '"')
+}
+
 // Use texmath's delimiters but let KaTeX report errors directly to the build.
 // Its default renderer silently converts some invalid commands to red text.
 for (const kind of ['math_inline', 'math_inline_double', 'math_block', 'math_block_eqno']) {
@@ -57,8 +77,10 @@ for (const kind of ['math_inline', 'math_inline_double', 'math_block', 'math_blo
             strict: 'ignore',
             throwOnError: true,
         })
-        if (kind !== 'math_block_eqno') return html
-        return `<div class="eqno">${html}<span>(${md.utils.escapeHtml(token.info)})</span></div>`
+        if (kind === 'math_inline') return html
+        const display = html.replace('class="katex-display"', 'tabindex="0" class="katex-display"')
+        if (kind !== 'math_block_eqno') return reserveFormula(display)
+        return `<div class="eqno">${display}<span>(${md.utils.escapeHtml(token.info)})</span></div>`
     }
 }
 
@@ -137,9 +159,10 @@ md.renderer.rules.fence = function (tokens, idx, options) {
         : md.utils.escapeHtml(code)
 
     const label = getLanguageLabel(language)
-    const lines = renderCodeLines(splitHighlightedCodeLines(highlighted))
+    const rows = splitHighlightedCodeLines(highlighted)
+    const lines = renderCodeLines(rows)
 
-    return `<div class="code-block"><div class="code-header"><span class="code-lang">${md.utils.escapeHtml(label)}</span><button type="button" class="code-copy-button" data-copy-code>复制代码</button></div><pre><code class="hljs language-${md.utils.escapeHtml(language)}">${lines}</code></pre></div>`
+    return `<div class="code-block"><div class="code-header"><span class="code-lang">${md.utils.escapeHtml(label)}</span><button type="button" class="code-copy-button" data-copy-code>复制代码</button></div><pre tabindex="0" style="--rows:${rows.length}"><code class="hljs language-${md.utils.escapeHtml(language)}">${lines}</code></pre></div>`
 }
 
 function slugify(text) {
