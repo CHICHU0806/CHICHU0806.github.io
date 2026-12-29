@@ -1,23 +1,30 @@
-# 达妙MC02之BSP\_FDCAN库的重新构建
-
+---
+slug: "2-2"
+title: "达妙MC02之BSP_FDCAN库的重新构建"
+date: "2026-06-09"
+series: "h723"
+order: 2
+tags: ["达妙MC02","FDCAN"]
+summary: "从收不到电机反馈的问题出发，重新梳理接收中断、过滤器和多路 FDCAN 配置。"
+---
 
 | 版本号     | 修订时间         | 修订内容          |
 |---------|--------------|---------------|
 | *V1\.0* | *2026\.2\.4* | *进行了教程的第一版撰写* |
 
-# 成功驱动电机之后我们要做的事情
+## 成功驱动电机之后我们要做的事情
 
 有些同学在成功使用MC02开环控制电机之后，尝试将之前在大疆C板上的bsp\_can库进行移植，却发现一直处于收不到消息的状态，如果收不到电机的反馈信息，我们也就不能够对电机实现闭环控制，所以在这一章我们主要做的是FDCAN2或者FDCAN3的配置以及过滤器相关内容的处理。
 
-# 如何接收信息
+## 如何接收信息
 
 在之前的教程中我们知道接收电机数据必然离不开过滤器，接收回调函数，在MC02上同样也是如此。原理相同，硬件设施有升级的情况下，我们对于这些东西的软件处理相对来说肯定有一些变化，现在让我们从头来回顾一下它们。
 
-## CubeMX配置部分
+### CubeMX配置部分
 
 首先让我们看到CubeMX的配置部分，之前我们讲解过想要启用接收中断，就必须要在NVIC（嵌套向量中断控制器）中做文章。让我们把视角转向FDCAN1中的NVIC Settings，现在我们能够看到的有FDCAN1 interrupt0/1与FDCAN calibration unit interrupt这三个选项，其中最后一项在经典CAN中闻所未闻，我们第一步要做的事就是明确三者之间的区别：
 
-![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=ZDM3NmRhYjFjOTg2OTcyZWE4MzA1MTFlOGM1N2EyZDZfNjIwYzJkZTNkZTYyM2U1NmJjNWVjNTk0MjUwOGEwMzFfSUQ6NzYwMjk2NDA3MDIwMjk1MjkwOV8xNzgwOTc1ODAyOjE3ODEwNjIyMDJfVjM)
+> 在 `FDCAN1 → NVIC Settings` 下对照 `interrupt 0`、`interrupt 1` 和 `calibration unit interrupt`。
 
 - FDCAN1 interrupt0：
 
@@ -33,9 +40,9 @@
 
 那么综上所述，我们需要打开FDCAN1 interrupt0，并进行Generate Code。
 
-## 过滤器配置部分
+### 过滤器配置部分
 
-### 有什么区别
+#### 有什么区别
 
 我们之前提到，CAN过滤器的配置主要通过ID\+MASK的模式对CAN报文进行过滤，它的主要特点是抽象层高，灵活性低，而在FDCAN的体系规则下，我们需要与硬件层之间搭建更加明确的规则，也就是说我们必须向硬件指定过滤器类型，匹配规则，命中后动作（进哪个FIFO或是丢掉）。
 
@@ -100,7 +107,7 @@ FDCAN：
 
 - 每个 FDCAN 实例独立
 
-### 软件层面如何配置
+#### 软件层面如何配置
 
 那么我们在软件上到底应该怎么处理？
 
@@ -188,7 +195,7 @@ void bsp_fdcan::BSP_FDCAN_FilterConfig()
 }
 ```
 
-## 接收中断回调部分
+### 接收中断回调部分
 
 先说变化的部分，经典CAN中断是“事件 \+ FIFO”模型，而FDCAN 中断是“事件位图 \+ 多资源队列”模型。
 
@@ -277,7 +284,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 }
 ```
 
-# 初始化函数的编写
+## 初始化函数的编写
 
 这方面基本与经典CAN没什么区别，仅在一些HAL库函数上有所变化：
 
@@ -307,7 +314,7 @@ void bsp_fdcan::bsp_fdcan_init()
 
 唯一比较值得注意的地方在于HAL\_CAN\_ActivateNotification向HAL\_FDCAN\_ActivateNotification的转变，后者需要额外多配置一个0，这里指代的是FIFO0。
 
-# 仍需注意的地方！！！
+## 仍需注意的地方！！！
 
 一定一定记得新建文件夹CmakeList相关内容的添加！！！
 
@@ -317,7 +324,7 @@ void bsp_fdcan::bsp_fdcan_init()
 
 一定一定记得包含头文件！！！
 
-# 实际效果展示
+## 实际效果展示
 
 在进行实际效果演示之前，我们要创建电机结构体，这里直接copy之前的即可，并根据你的实际操作对象初始化对应的结构体，并在main\.c函数中进行最小例子的测试：
 
@@ -341,11 +348,11 @@ while (1)
 
 如代码块所示，现在让我们在HAL\_Delay处打上断点，开启调试并监视我们初始化的电机结构体。
 
-![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=Njg1OGRjOTBiNDZhZGU4MDBjNGI0NWMwMTAyNGNkMDdfN2ZhMGI4MzA4Y2M4OWE1OGU3OWU0MTJmNDFiYjhlNjlfSUQ6NzYwMzEzOTY4MzUzNDYzODAzOV8xNzgwOTc1ODAyOjE3ODEwNjIyMDJfVjM)
+> 断点位置为 `HAL_Delay(10)`，监视窗口中查看电机结构体的四项反馈数据。
 
 当程序进入断点并且读取到电机的四个数据时，说明你真正实现通过配置过滤器与编写接收回调函数对电机的反馈数据进行接收。
 
-# 想要启用更多路应该怎么操作？
+## 想要启用更多路应该怎么操作？
 
 现在我们已经能够使用新的BSP\_FDCAN库进行CAN报文的发送与接收了，那么之前我们也提到一条CAN总线能够控制的电机总归是有限的，所以我们必然会启用FDCAN2甚至FDCAN3，那么他们在CubeMX的配置上到底应该怎么处理？
 
@@ -355,13 +362,13 @@ while (1)
 
 首先通过查询《STM32H7x3编程参考手册》可以看到，SRAMCAN\_BASE的值是0x4000AC00，这里即代表Message RAM的总起始位置，也就是你启用的第一个FDCAN总线对应RAM的起始位置，而我们配置FDCAN1的Message RAM Offset为0时，也就是直接进行了一个SRAMCAN\_BASE \- SRAMCAN\_BASE的操作，但是实际硬件位置就是SRAMCAN\_BASE，这么说起来可能会有点绕，不妨让我们先接着往下看。
 
-![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=MzYxNmM2NWVjMTJhNjJkMjc3NWI4NjNlOTFlNDRhZjVfZmU1YmFjYzBkNzdjMTlkZjIwNTE5ZjFmMWY5ZDU1Y2FfSUQ6NzYwMzU5MDg0MzQ4ODQ3MjI0NF8xNzgwOTc1ODAyOjE3ODEwNjIyMDJfVjM)
+> 本例中，消息 RAM 的基地址 `SRAMCAN_BASE` 为 `0x4000AC00`。
 
 并且既然Message RAM Offset这个概念，相对的也有前一条FDCAN总线对应的EndAddress，即结束范围，理论上这两部分是直接相连的，那么我们有没有一种手段去获取这个EndAddress呢？
 
 答案是有的，通过查看fdcan1结构体我们可以找到它msgRAM的组成中存在EndAddress，此处它的值为0x4000ad50，当然获取这个值需要在调试模式下打断点来实现。
 
-![Image](https://internal-api-drive-stream.feishu.cn/space/api/box/stream/download/authcode/?code=YjNjODQzNDJhYWMxNDg0ZTUzZTJiMjJhNWQyZGQ1NzdfOWUzMWE2NDU1MmNlNWRjNGQwNzJhY2YxYWJhYjVkYmRfSUQ6NzYwMzU5MTYwODcwODUwMDQ0MF8xNzgwOTc1ODAyOjE3ODEwNjIyMDJfVjM)
+> 本例在调试器中读到的 `hfdcan1.msgRAM.EndAddress` 为 `0x4000AD50`。
 
 那么FDCAN2的Message RAM Offset就是0x4000ad50吗？这显然是不对的，我们仍然需要进行减去SRAMCAN\_BASE的操作，即前一条FDCAN总线的EndAddress \- SRAMCAN\_BASE，此处可以通过计算得到0x4000AC00 \- x4000AD50 = 0x150，也就是说我们需要在CubeMX中为FDCAN2的Message RAM Offset所填写的内容就是0x150。
 
@@ -398,6 +405,3 @@ void bsp_fdcan::bsp_fdcan_init()
     // 如果有其他 CAN 外设，也在这里激活中断
 }
 ```
-
-
-

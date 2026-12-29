@@ -1,0 +1,67 @@
+---
+import Icon from '../Icon.astro'
+---
+<figure class="gyro" aria-label="三轴陀螺仪">
+    <div class="scene">
+        <svg class="blueprint" viewBox="-200 -200 400 400" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1">
+                <circle r="172" stroke-dasharray="2 6" opacity=".35" />
+                <ellipse rx="164" ry="114" transform="rotate(-38)" stroke-width="6" />
+                <ellipse rx="136" ry="64" transform="rotate(35)" stroke="var(--gold)" stroke-width="5" />
+                <ellipse rx="97" ry="38" transform="rotate(-65)" stroke-width="4" />
+                <path d="M-62-33 62 33" />
+                <circle r="30" fill="var(--gold)" stroke="none" />
+            </g>
+        </svg>
+        <canvas hidden tabindex="0" aria-label="三轴陀螺仪，可拖动或用方向键旋转，按空格暂停，按 Home 复位"></canvas>
+    </div>
+    <figcaption hidden>
+        <span><Icon name="rotate" size={17} /> 拖动旋转</span>
+        <button type="button" data-play aria-label="暂停动画"><Icon name="pause" size={15} /><Icon name="play" size={15} /></button>
+        <button type="button" data-reset aria-label="复位" title="复位"><Icon name="reset" size={15} /></button>
+    </figcaption>
+</figure>
+
+<script>
+    import { mountGyroscope } from './controls'
+    document.querySelectorAll<HTMLElement>('.gyro').forEach(mountGyroscope)
+</script>
+
+<style>
+    .gyro { position: relative; width: min(100%, 510px); margin-inline: auto; color: var(--purple) }
+    .scene { position: relative; aspect-ratio: 1.15 }
+    .scene::after {
+        content: '';
+        position: absolute;
+        width: 68%;
+        height: 10%;
+        bottom: 3%;
+        left: 16%;
+        background: radial-gradient(ellipse, #44236420, transparent 68%);
+        pointer-events: none;
+        z-index: -1;
+    }
+    .blueprint, canvas { width: 100%; height: 100%; display: block; position: absolute; inset: 0 }
+    canvas { cursor: grab; touch-action: pan-y; outline-offset: -6px; user-select: none }
+    canvas:active { cursor: grabbing }
+    figcaption, figcaption span, button { display: flex; align-items: center }
+    figcaption {
+        position: absolute;
+        top: calc(100% - 3px);
+        left: 50%;
+        transform: translateX(-50%);
+        justify-content: center;
+        white-space: nowrap;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: .06em;
+    }
+    figcaption span { gap: 7px }
+    figcaption span::after { content: ''; width: 1px; height: 12px; background: var(--line); margin: 0 4px 0 8px }
+    button { width: 32px; height: 32px; justify-content: center; border-radius: 50% }
+    button:hover { color: var(--purple); background: var(--tint) }
+    .gyro:not(.paused) :global(.icon-play), .gyro.paused :global(.icon-pause) { display: none }
+    @media (max-width: 730px) {
+        .gyro { width: min(90%, 365px); margin-top: 12px; margin-bottom: 32px }
+    }
+</style>

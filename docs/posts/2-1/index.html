@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="zh-CN" data-astro-cid-q3w3lmez><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>达妙MC02之FDCAN初步配置方法 · CHICHU</title><meta name="description" content="在达妙 MC02 上配置 FDCAN，理清硬件连接、时序和发送流程。"><meta name="author" content="CHICHU"><link rel="canonical" href="https://chichu0806.github.io/posts/2-1/"><meta property="og:title" content="达妙MC02之FDCAN初步配置方法 · CHICHU"><meta property="og:description" content="在达妙 MC02 上配置 FDCAN，理清硬件连接、时序和发送流程。"><meta property="og:type" content="article"><meta property="og:site_name" content="CHICHU"><link rel="icon" type="image/png" href="/mark.png"><script>
+            document.documentElement.classList.add('js')
+            try {
+                if (localStorage.getItem('chichu:theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+            } catch {}
+        </script><link rel="stylesheet" href="/assets/Article.DzScI-4x.css"><style>section[data-astro-cid-ruv7hgo6]{margin-top:54px}nav[data-astro-cid-ruv7hgo6]{flex-wrap:wrap;justify-content:space-between;gap:22px;margin-top:40px;display:flex}nav[data-astro-cid-ruv7hgo6] a[data-astro-cid-ruv7hgo6]{max-width:32em;font-weight:600;display:block}nav[data-astro-cid-ruv7hgo6] a[data-astro-cid-ruv7hgo6][rel=next]{text-align:right;margin-left:auto}nav[data-astro-cid-ruv7hgo6] span[data-astro-cid-ruv7hgo6]{color:var(--muted);margin-bottom:6px;font-size:13px;font-weight:400;display:block}
+article[data-astro-cid-pf5okai3]{border-block:1px solid var(--line)}article[data-astro-cid-pf5okai3]+article[data-astro-cid-pf5okai3]{border-top:0}a[data-astro-cid-pf5okai3]{grid-template-columns:115px 1fr 32px;gap:24px;padding:34px 2px 36px;display:grid}.meta[data-astro-cid-pf5okai3]{flex-direction:column;gap:5px;padding-top:6px;display:flex}.project-title[data-astro-cid-pf5okai3]{font-size:clamp(20px,2.2vw,26px);font-weight:600;line-height:1.5;transition:color .2s}p[data-astro-cid-pf5okai3]{color:var(--text);text-wrap:pretty;max-width:40em;margin-top:12px}.tech[data-astro-cid-pf5okai3]{color:var(--purple);font:14px/1.7 var(--mono);margin-top:20px}a[data-astro-cid-pf5okai3]>svg{margin-top:4px;transition:transform .2s}a[data-astro-cid-pf5okai3]:is(:hover,:focus-visible) .project-title[data-astro-cid-pf5okai3]{color:var(--purple)}a[data-astro-cid-pf5okai3]:is(:hover,:focus-visible)>svg{transform:translate(4px,-4px)}@media (width<=730px){a[data-astro-cid-pf5okai3]{grid-template-columns:1fr 20px;gap:12px;padding:23px 0}.meta[data-astro-cid-pf5okai3]{flex-direction:row;grid-column:1/-1;align-items:center;gap:14px;padding-top:0}p[data-astro-cid-pf5okai3]{font-size:15px}.tech[data-astro-cid-pf5okai3]{margin-top:14px;font-size:12px}}
+.section-head[data-astro-cid-sjgajsms]{justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;display:flex}h2[data-astro-cid-sjgajsms]{letter-spacing:.03em;font-size:clamp(25px,2.4vw,33px)}a[data-astro-cid-sjgajsms]{gap:8px;font-size:14px;font-weight:500}@media (width<=600px){.section-head[data-astro-cid-sjgajsms]{margin-bottom:17px}a[data-astro-cid-sjgajsms]{font-size:13px}}
+</style><link rel="stylesheet" href="/assets/Site.BaEkzjft.css"></head><body id="top" data-astro-cid-q3w3lmez><a class="skip-link" href="#main" data-astro-cid-q3w3lmez>跳到正文</a><header class="site-header" data-astro-cid-nen7h5rs><div class="wrap header-inner" data-astro-cid-nen7h5rs><a class="wordmark" href="/" aria-label="CHICHU 首页" data-astro-cid-nen7h5rs><span class="horse" style="mask-image:url(&quot;/mark.png&quot;)" data-astro-cid-nen7h5rs></span><span data-astro-cid-nen7h5rs>CHICHU</span></a><nav aria-label="主导航" data-astro-cid-nen7h5rs><a href="/" data-astro-cid-nen7h5rs>首页</a><a href="/posts/" aria-current="page" data-astro-cid-nen7h5rs>文章</a><a href="/projects/" data-astro-cid-nen7h5rs>项目</a><a href="/about/" data-astro-cid-nen7h5rs>关于</a></nav><div class="tools with-js" data-astro-cid-nen7h5rs><button class="icon-button" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search" aria-label="搜索文章和项目" aria-keyshortcuts="Control+k Meta+k /" title="搜索 (Ctrl / ⌘ K)" data-astro-cid-nen7h5rs><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-search"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"></path></svg></button><button class="icon-button" id="theme" type="button" aria-label="深色模式" aria-pressed="false" data-astro-cid-nen7h5rs><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-moon"><path d="M21 12.7A9 9 0 1 1 11.3 3a7.4 7.4 0 0 0 9.7 9.7Z"></path></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-sun"><path d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button></div></div></header><script type="module">var e=document.documentElement,t=document.querySelector(`#theme`);function n(n){e.dataset.theme=n?`dark`:`light`,t.setAttribute(`aria-pressed`,String(n)),t.title=n?`切换到浅色模式`:`切换到深色模式`}n(e.dataset.theme===`dark`),t.addEventListener(`click`,()=>{n(e.dataset.theme!==`dark`);try{localStorage.setItem(`chichu:theme`,e.dataset.theme)}catch{}}),window.addEventListener(`pageshow`,()=>{try{n(localStorage.getItem(`chichu:theme`)===`dark`)}catch{}});</script><main class="wrap" id="main" data-astro-cid-q3w3lmez><div class="reading-progress with-js" aria-hidden="true" data-astro-cid-bnohfldf></div><div class="article-page" data-astro-cid-bnohfldf><header class="article-top" data-astro-cid-bnohfldf><a href="/posts/" class="back" data-astro-cid-bnohfldf><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-left"><path d="M20 12H4m6-6-6 6 6 6"></path></svg>返回文章</a><div class="byline" data-astro-cid-bnohfldf><a href="/posts/series/h723/" data-astro-cid-bnohfldf>H723 开发板</a><time class="date" datetime="2026-06-09" data-astro-cid-bnohfldf>2026.06.09</time></div><h1 data-astro-cid-bnohfldf>达妙MC02之FDCAN初步配置方法</h1><div class="tags" data-astro-cid-bnohfldf><span data-astro-cid-bnohfldf>#达妙MC02</span><span data-astro-cid-bnohfldf>#FDCAN</span></div></header><aside data-astro-cid-bnohfldf><details class="toc" open data-astro-cid-bnohfldf><summary data-astro-cid-bnohfldf><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-list"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"></path></svg> 目录 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-down"><path d="m6 9 6 6 6-6"></path></svg></summary><nav aria-label="文章目录" data-astro-cid-bnohfldf><a class="level-2" href="#%E5%A4%A7%E7%96%86c%E6%9D%BF%E7%9B%AE%E5%89%8D%E9%9D%A2%E4%B8%B4%E7%9A%84%E4%B8%80%E4%BA%9B%E9%97%AE%E9%A2%98" data-astro-cid-bnohfldf>大疆C板目前面临的一些问题</a><a class="level-2" href="#cubemx%E9%85%8D%E7%BD%AE" data-astro-cid-bnohfldf>CubeMX配置</a><a class="level-3" href="#debug%E8%AE%BE%E7%BD%AE%E4%BD%8D%E7%BD%AE%E7%9A%84%E5%8F%98%E5%8A%A8" data-astro-cid-bnohfldf>debug设置位置的变动</a><a class="level-3" href="#%E5%85%88%E7%A6%81%E7%94%A8mpu%E4%B8%8Ecache" data-astro-cid-bnohfldf>先禁用MPU与Cache</a><a class="level-3" href="#%E6%97%B6%E9%92%9F%E6%A0%91%E9%85%8D%E7%BD%AE" data-astro-cid-bnohfldf>时钟树配置</a><a class="level-3" href="#%E9%A1%B9%E7%9B%AE%E7%AE%A1%E7%90%86%E9%85%8D%E7%BD%AE" data-astro-cid-bnohfldf>项目管理配置</a><a class="level-2" href="#fdcan%E9%85%8D%E7%BD%AE" data-astro-cid-bnohfldf>FDCAN配置</a><a class="level-3" href="#%E4%BB%80%E4%B9%88%E6%98%AFfdcan%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BD%BF%E7%94%A8fdcan" data-astro-cid-bnohfldf>什么是FDCAN，为什么使用FDCAN？</a><a class="level-3" href="#can%E4%B8%8Efdcan%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB" data-astro-cid-bnohfldf>CAN与FDCAN有什么区别？</a><a class="level-4" href="#fdcan-%E6%98%AF%E6%B6%88%E6%81%AF%E9%A9%B1%E5%8A%A8%E7%9A%84%E4%B8%8D%E6%98%AF%E9%82%AE%E7%AE%B1%E9%A9%B1%E5%8A%A8%E7%9A%84" data-astro-cid-bnohfldf>FDCAN 是“消息驱动”的，不是“邮箱驱动”的</a><a class="level-4" href="#fdcan-%E7%9A%84%E6%80%9D%E7%BB%B4%E6%96%B9%E5%BC%8F%E6%98%AF%E4%B8%80%E5%88%87%E9%83%BD%E6%98%AFmessage-ram%E9%87%8C%E7%9A%84%E6%B6%88%E6%81%AF%E5%AF%B9%E8%B1%A1" data-astro-cid-bnohfldf>FDCAN 的思维方式是“一切都是Message RAM里的消息对象”</a><a class="level-4" href="#fdcan-%E6%9C%89%E4%B8%80%E5%9D%97%E4%B8%93%E5%B1%9Emessage-ram" data-astro-cid-bnohfldf>FDCAN 有一块”专属Message RAM”</a><a class="level-4" href="#fdcan-%E6%97%B6%E9%92%9F%E6%BA%90%E5%8F%98%E5%8A%A8%E4%B8%8Eapb%E5%88%87%E5%89%B2%E4%BA%86" data-astro-cid-bnohfldf>FDCAN 时钟源变动，与APB切割了</a><a class="level-3" href="#can%E5%92%8Cfdcan%E7%9A%84%E5%85%B3%E7%B3%BB" data-astro-cid-bnohfldf>CAN和FDCAN的关系</a><a class="level-3" href="#fdcan-%E5%92%8C%E4%B8%AD%E6%96%ADdma%E8%BD%AE%E8%AF%A2%E7%9A%84%E5%85%B3%E7%B3%BB" data-astro-cid-bnohfldf>FDCAN 和“中断/DMA/轮询”的关系</a><a class="level-3" href="#%E6%89%80%E4%BB%A5%E5%88%B0%E5%BA%95%E6%80%8E%E4%B9%88%E9%85%8D" data-astro-cid-bnohfldf>所以到底怎么配？</a><a class="level-4" href="#basic-parameters" data-astro-cid-bnohfldf>Basic Parameters</a><a class="level-4" href="#clock-calibration-unit" data-astro-cid-bnohfldf>Clock Calibration Unit</a><a class="level-4" href="#bit-timing-parameters" data-astro-cid-bnohfldf>Bit Timing Parameters</a><a class="level-3" href="#%E8%BF%98%E6%9C%89%E4%B8%80%E4%BB%B6%E4%BA%8B" data-astro-cid-bnohfldf>还有一件事</a><a class="level-2" href="#%E4%BB%A3%E7%A0%81%E5%B1%82%E9%9D%A2%E7%9A%84%E5%8F%98%E5%8C%96" data-astro-cid-bnohfldf>代码层面的变化</a><a class="level-2" href="#%E7%BB%93%E8%AF%AD" data-astro-cid-bnohfldf>结语</a></nav></details></aside><article data-astro-cid-bnohfldf><div class="prose" data-astro-cid-bnohfldf><table>
+<thead>
+<tr>
+<th>版本号</th>
+<th>修订时间</th>
+<th>修订内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>V1.0</em></td>
+<td><em>2026.1.15</em></td>
+<td><em>进行了教程的第一版撰写</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="大疆c板目前面临的一些问题">大疆C板目前面临的一些问题</h2>
+<p>由于车载电机的增多，并且一个CAN线的负载最多支持6--7个电机，超出这个数量就会导致CAN信号的丢失，所以对于大部分兵种我们准备采用达妙的MC02型开发板作为最终实际上场参赛的车辆的主控板，其拥有的三路FDCAN和多外设总线可以很好地支持大部分情况下的硬件开销，并且在价格上优于大疆C板，所以相对来说是一个性价比较高的选择，在大家有了使用大疆C板的经历后，我会用同样的方式带大家再走一遍喵板的用法。</p>
+<h2 id="cubemx配置">CubeMX配置</h2>
+<h3 id="debug设置位置的变动">debug设置位置的变动</h3>
+<p>首先按照工程创建的顺序，在Clion新建项目并且打开CubeMX进行芯片的选型，这里采用STM32H724VGT6。当我们进入配置界面后，首先还是先选择DEBUG模式，在之前使用大疆C板的时候我们在SYS中选择了Serial Wire作为debug模式，但是在喵板上他把这个选择的部分移动到了最下方</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image1.png" alt="Image" width="1050" height="722" loading="lazy" decoding="async"></p>
+<p>如果忘记选择这一项同样会导致成砖，那么这一块的处理办法还是和F103相同，只需要短接开发板上BOOT的两个孔位即可更改启动方式解除锁死状态。</p>
+<h3 id="先禁用mpu与cache">先禁用MPU与Cache</h3>
+<p>在配置时钟树之前， 还需要将System Core中CORTEX-M的Speculation default mode从Enabled改成Disabled，先关闭MPU和Cache可以避免不必要的麻烦（比如进入无意义的HardFault等情况）。</p>
+<p>MPU（Memory Protection Unit 内存保护单元）与Cache（高速缓存）主要使用范围在DMA与RTOS相关部分，关于这两个的具体使用方式会在后期补上。</p>
+<h3 id="时钟树配置">时钟树配置</h3>
+<p>接下来首先还是老样子，在RCC中启用晶振作为外部时钟源。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image2.png" alt="Image" width="710" height="148" loading="lazy" decoding="async"></p>
+<p>然后转到Clock Configuration做进一步配置，首先我们要还是HSE+PLL的时钟方案，通过查阅手册可以知道我们的外部晶振频率为24MHz。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image3.png" alt="Image" width="892" height="164" loading="lazy" decoding="async"></p>
+<p>因此我们初步改动的范围如下，虽然之前提系统时钟频率越高越好，那么为什么这里不和F4一样拉满选择550MHz而是选择480MHz呢？首先第一点，480MHz相较于C板的系统时钟频率已经足够快，并且在后续配置CAN通信的过程中必须要给自己留下足够的退路，我们之前提到CAN总线挂载在APB1总线上，我们不妨使用550MHz，这个时候分配给CAN1的时钟频率便来到了137.5MHz，所以对后续的预分频，时钟相位1，2等处理都非常不方便，所以这里我个人更倾向于使用官方提供的480MHz，这样能让CAN总线的时钟频率来到120MHz，非常方便后续让波特率达到1MHz的目标。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image4.png" alt="Image" width="1280" height="663" loading="lazy" decoding="async"></p>
+<h3 id="项目管理配置">项目管理配置</h3>
+<p>我们仍然采用Clion作为编译器，用CMake指导编译，因此需要在Toolchain中选择CMake</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image5.png" alt="Image" width="630" height="68" loading="lazy" decoding="async"></p>
+<p>同样的老生常谈，</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image6.png" alt="Image" width="843" height="321" loading="lazy" decoding="async"></p>
+<p>综上，我们在CubeMX配置的内容就已经基本完成，我们现在可以直接使用电机外设进行测试。</p>
+<h2 id="fdcan配置">FDCAN配置</h2>
+<p>在使用电机之前，你一定会去寻找如同我们F4入门中的CAN通信配置选项，但是对于H7系列板只有FDCAN而没有CAN选项，在具体配置之前让我们先简单认识一下FDCAN。</p>
+<h3 id="什么是fdcan为什么使用fdcan">什么是FDCAN，为什么使用FDCAN？</h3>
+<p>首先放一份官方介绍，<a href="https://www.st.com/content/ccc/resource/technical/document/application_note/group1/98/6e/46/61/6e/2e/45/b0/DM00625700/files/DM00625700.pdf/jcr%3Acontent/translations/en.DM00625700.pdf">ST 应用笔记 AN5348 · STM32 的 FDCAN 外设（PDF）</a>。</p>
+<p>接下来我们具体介绍一下：</p>
+<p><strong>FDCAN = CAN 的“升级版控制器”，兼容经典CAN，同时支持更高带宽和更灵活的缓冲机制</strong></p>
+<p>为什么 STM32H7 要“换掉”经典CAN？</p>
+<p>经典CAN的问题是：</p>
+<ul>
+<li>
+<p>FIFO 结构固定</p>
+</li>
+<li>
+<p>缓冲区少</p>
+</li>
+<li>
+<p>不支持 CAN-FD</p>
+</li>
+<li>
+<p>对高带宽系统（如 H7）不友好</p>
+</li>
+</ul>
+<p>所以 ST 在 H7 / G4 / H5 上做了这件事：<strong>统一使用 Bosch M_CAN IP（也就是 FDCAN）</strong></p>
+<p>这不是 STM32 特有，是<strong>行业标准实现</strong>。</p>
+<h3 id="can与fdcan有什么区别">CAN与FDCAN有什么区别？</h3>
+<h4 id="fdcan-是消息驱动的不是邮箱驱动的">FDCAN 是“消息驱动”的，不是“邮箱驱动”的</h4>
+<p>传统 CAN（你可能见过）：</p>
+<ul>
+<li>
+<p>Tx Mailbox 0 / 1 / 2</p>
+</li>
+<li>
+<p>Rx FIFO 0 / 1</p>
+</li>
+</ul>
+<p>我们会使用HAL_CAN_AddTxMessage这类HAL库函数来对发送信息进行处理</p>
+<h4 id="fdcan-的思维方式是一切都是message-ram里的消息对象">FDCAN 的思维方式是“一切都是Message RAM里的消息对象”</h4>
+<p>包括：</p>
+<ul>
+<li>
+<p>Tx Buffer，Rx Buffer</p>
+</li>
+<li>
+<p>Tx FIFO，Rx FIFO</p>
+</li>
+</ul>
+<p>CPU 并不是直接“操作寄存器”，而是<strong>在一块专用RAM里读写消息结构</strong></p>
+<h4 id="fdcan-有一块专属message-ram">FDCAN 有一块”专属Message RAM”</h4>
+<p>这块 RAM：</p>
+<ul>
+<li>
+<p><strong>不在普通 SRAM</strong></p>
+</li>
+<li>
+<p>由 FDCAN 独占</p>
+</li>
+<li>
+<p>大小有限</p>
+</li>
+<li>
+<p>用来存放：帧内容，ID，DLC，时间戳，状态信息等内容</p>
+</li>
+</ul>
+<p>你在 CubeMX 里“配置 FIFO 数量”，本质就是<strong>在切分这块 Message RAM</strong></p>
+<p>切得不合理：轻则收不到，重则初始化失败。</p>
+<h4 id="fdcan-时钟源变动与apb切割了">FDCAN 时钟源变动，与APB切割了</h4>
+<p>FDCAN相较于经典CAN，时钟不再挂在在APB总线上，也就是说在配置波特率的时候必须认识到，现在由Kernel Clock（内核时钟）来决定FDCAN的频率。</p>
+<p>那么Kernel Clock究竟由谁决定，我们不妨再看看时钟树：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image7.png" alt="Image" width="426" height="293" loading="lazy" decoding="async"></p>
+<p>在整个时钟树的右下角多出了一个FDCAN Clock Mux，这里就是最终决定FDCAN最初的频率的地方，正好我们再往前溯源，可以看到这里的PLL1Q其实就是下图的DIVQ1所对应的时钟频率80MHz。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image8.png" alt="Image" width="966" height="271" loading="lazy" decoding="async"></p>
+<p>那么很好我们现在又遇到了新的变化，这里的PLL（锁相环）相对F4中的配置更加细致，对PLL内部结构进行了更加深入的剖析，主要分为了DIV开头，尾缀分别为MNPQR的5个参数，现在我们来具体介绍一下他们：
+和CAN拆解时钟源频率的步骤大似相当，首先DIV即Divider（分频器），MNPQR则是按照字母表顺序排列的几个字母，也暗指了他们的运作顺序。</p>
+<ul>
+<li>
+<p>首先DIVM即预分频，也可称作PLL输入分频，目的也是降低输入频率使PLL可以接受，防止输入频率过快。</p>
+</li>
+<li>
+<p>接下来是DIVN，它是倍频因子，也是锁相环这个概念中最重要的一环，决定了后续分支的主频。</p>
+</li>
+<li>
+<p>PQR都是输出分频，通过降低DIVN确定的主频让输出值成为后续内容的主频，其中DIVP主要作为系统时钟的主频，DIVQ主要作为外设部分（如FDCAN、USB、RNG等）的主频，而DIVR则相对自由，属于较边缘外设使用的主频。</p>
+</li>
+</ul>
+<p>理解了这一部分之后我们才真正地能够使用H7系列的PLL对外设时钟进行控制，当然如上图所示我们要使用的DIVQ已经从4改为6才能输出80MHz使用，这也是因为原来的120MHz过快在计算波特率为1MHz的时候不太容易计算，因此才改为80MHz，同样这也是达妙科技官方开源例程中所使用的主流控制频率。</p>
+<h3 id="can和fdcan的关系">CAN和FDCAN的关系</h3>
+<p>CAN：</p>
+<ul>
+<li>
+<p>最大 8 字节数据</p>
+</li>
+<li>
+<p>最高 1Mbps</p>
+</li>
+</ul>
+<p>FDCAN：</p>
+<ul>
+<li>
+<p>最多 64 字节</p>
+</li>
+<li>
+<p>数据段可更高速</p>
+</li>
+<li>
+<p>控制器是<strong>同一个 FDCAN</strong></p>
+</li>
+</ul>
+<h3 id="fdcan-和中断dma轮询的关系">FDCAN 和“中断/DMA/轮询”的关系</h3>
+<p>FDCAN 提供三种取消息方式：</p>
+<ol>
+<li>
+<p>轮询：最直观 ，最好调试</p>
+</li>
+<li>
+<p>中断：工程常用，需要NVIC配合</p>
+</li>
+<li>
+<p>DMA：高性能，必须配置Cache/MPU</p>
+</li>
+</ol>
+<h3 id="所以到底怎么配">所以到底怎么配？</h3>
+<p>在配置之前我们要明确一个事情，FDCAN主要用于汽车控制领域这种信号量负载及其大的领域，而我们RoboMaster赛事普遍使用的无刷电机基本都是1Mbps的8位经典CAN协议，之所以在H7配置FDCAN不是为了优化CAN性能，而是H7只有FDCAN而没有经典CAN的配置选项，而FDCAN又能够兼容经典CAN，因此我们要掌握配置FDCAN的能力。</p>
+<p>现在让我们把视角转向FDCAN的配置界面，我们可以看到三个部分，分别是：</p>
+<ul>
+<li>
+<p>Basic Parameters</p>
+</li>
+<li>
+<p>Clock Calibration Unit</p>
+</li>
+<li>
+<p>Bit Timings Parameters</p>
+</li>
+</ul>
+<p>而在他们之中我们需要操心的只有Basic Parameters与Bit Timings Parameters，Clock Calibration Unit属于FDCAN的延展特性，因此不在考虑范围之内。</p>
+<h4 id="basic-parameters">Basic Parameters</h4>
+<p>首先是基本要素的配置，他主要分为四个部分：</p>
+<p>第一部分主要聚焦于控制模式和CAN机制层的处理</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image9.png" alt="Image" width="477" height="103" loading="lazy" decoding="async"></p>
+<ol>
+<li>
+<p>Frame Format确定帧格式为Classic CAN，即经典CAN控制模式，我们不需要任何FDCAN的新特性，因为我们用不到，并且硬件层面不支持。</p>
+</li>
+<li>
+<p>Mode模式选择包含五种内容：（第一种为经典CAN模式专用，后四种为FDCAN专用的工作模式）</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>普通模式（Normal mode）</p>
+</li>
+<li>
+<p>限制操作模式（Restricted-operation mode）、</p>
+</li>
+<li>
+<p>总线监控模式（Bus-monitoring mode）</p>
+</li>
+<li>
+<p>外部环回模式（External loop-back mode）</p>
+</li>
+<li>
+<p>内部环回模式（Internal loop-back mode）</p>
+</li>
+</ul>
+<p><img src="/images/posts/H723-Board/FDCAN/image10.png" alt="Image" width="505" height="122" loading="lazy" decoding="async"></p>
+<p>在这里我们只需要使用Normal mode即可。</p>
+<ol start="3">
+<li>
+<p>Auto Retransmission自动重发，这一点一定要打开，可以在CAN总线出现通信错误的情况下自动重发避免电机丢帧接收不到信息。</p>
+</li>
+<li>
+<p>Transmit Pause发送暂停，必须关闭，它的作用是在两个CAN帧之间强制插入一段空隙，但是在我们实际控制情况中CAN始终保持高频发送，不能够进行此类中断。</p>
+</li>
+<li>
+<p>Protocol Exception协议异常处理，主要进行FDCAN中对非法FD帧的保护，经典CAN中基本没用但开着无害。</p>
+</li>
+</ol>
+<hr>
+<p>第二部分主要是时间参数的相关配置，首先需要明确的内容是经典CAN只用Nominal（仲裁阶段）参数，而Data开头的那一组在经典CAN下全部无效，不必操心。</p>
+<p>我们唯一需要关注的Nominal Sync Jump Width (NSJW 标称同步跳转宽度)是指在CAN总线中，允许FDCAN硬件延长或缩短比特以执行重新同步的最大时间量。它与标称位时间（NOMINAL BIT TIME）相关，通常用于确保CAN节点之间的数据同步。标称位时间是比特率的倒数，而同步跳转宽度则用于调整节点之间的时钟误差，以保持网络通信的稳定性。</p>
+<hr>
+<p>第三部分是Message RAM相关，这部分是FDCAN配置中特有的内容，属于必须要理解的部分，这里我们设置他的offset，即起始位，为0，也就是说明他在SRAM中的起始偏移为0，在我们初步使用FDCAN时候一般只打开一路FDCAN，当我们在后面的学习中打开更多FDCAN通道的时候在FDCAN2或FDCAN3才会对这个进行进一步的设置。</p>
+<hr>
+<p>第四部分是对于收发滤波处理的相关设置，主要包含标准帧/扩展帧滤波器数量的定义，FIFO队列中存放帧数量的定义，接受和发送buffer的容量大小定义等。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image11.png" alt="Image" width="427" height="260" loading="lazy" decoding="async"></p>
+<ol>
+<li>Std/Ext Filters Nbr 标准/扩展帧过滤器数量</li>
+</ol>
+<p>前者（即标准帧），这里的数字指代可配置多少个11-bit ID过滤规则，我个人建议在这里设置为4个，让我们首先回顾一下什么是11-bit ID过滤规则：</p>
+<p>11-bit ID过滤规则这是硬件层面的过滤，我们知道之前在F407这块芯片上使用CAN的接受回调函数时，一般接收的都是0x201这样的数字，在十六进制表示下一般呈现为0000 0010 0000 0001，我们在设置范围的时候会通常0x7FF就是默认的上限，不妨让我们换算一下0x7FF的数值，我们可以看到它是0000 0111 1111 1111，确实是十一位，那么凡是超过这个范围我们都不能够接受，这也是我们在编写bsp_can库的时候没有使用过0x801，0x901这类接收帧的原因。</p>
+<p>而在具体配置数量的过程中，主要有四种过程：</p>
+<ul>
+<li>
+<p>范围匹配，即接受一段连续ID如0x201~0x208</p>
+</li>
+<li>
+<p>双ID精确匹配，精确匹配两个特定ID</p>
+</li>
+<li>
+<p>掩码匹配，与特定十六进制数进行按位与操作再匹配</p>
+</li>
+<li>
+<p>全收全拒，字面意思</p>
+</li>
+</ul>
+<p>而在具体使用过程中我们最多使用到的只有前两种，因此Std Filters Nbr设置为2理论上已经完全够用，但是在达妙这块板子上它的硬件资源足够丰富，所以我个人在这里仍然建议给到4，也就是覆盖所有类型的匹配模式。</p>
+<p>而后者（即扩展帧），由于打开过滤器必然会占用RAM，同时我们实际上也并不需要用到扩展帧进行处理，因此这里直接设置为0就好。</p>
+<ol start="2">
+<li>Rx Fifo 0/1 Elmt相关内容</li>
+</ol>
+<p>首先是Rx Fifo0 Elmt Nbr，即FIFO队列中最大能够够容纳的帧的数量，在赛事领域的通信高发场景下，个人建议这个数字设置范围在5~10，当然，直接设置为10硬件上也完全支持。</p>
+<p>而接下来的Rx Fifo0 Elmt Size自然遵守经典CAN通信的8bytes原则，这里直接默认即可。</p>
+<p>而Fifo1可用可不用，对于H723这块芯片我们在时钟树中设置的运算频率高达480MHz，对于3条FDCAN总线上的经典CAN通信处理完全足够，如果你想要启用Fifo1，那么也和Fifo0是同样的配置道理。</p>
+<ol start="3">
+<li>Rx以及Tx Buffer相关内容</li>
+</ol>
+<p>Buffer在某种程度上可以特指一块内存空间，也就是说当我们在FDCAN层面启用Buffer的时候往都是出现于每一块信息都有其ID，并且每个ID都有其对应的实际含义，且都不能丢失，这一情况往往出现在更高精度的场景如航空航天等，因此在实际使用过程当中我们并不对Rx/Tx Buffer进行操作，故均不做处理。</p>
+<ol start="4">
+<li>其他</li>
+</ol>
+<p>最后三项分别为FIFO深度，传输模式，和传输位大小，其中深度和最大容量均设置为10是一个比较保守的策略，一般常见情况是8~16；而传输模式是在FIFO与QUEUE中进行选择，这里我们自然选择前者；最后是老样子，仍然采用8bytes即可。</p>
+<h4 id="clock-calibration-unit">Clock Calibration Unit</h4>
+<p>CCU是FDCAN在其专属模式下用来自动校准位时间、补偿时钟误差的硬件模块。</p>
+<p>而不用管，默认disable即可。</p>
+<h4 id="bit-timing-parameters">Bit Timing Parameters</h4>
+<p>这里则是我们老生常谈的内容，在此处我们简单回顾一下之前在F407上进行CAN波特率计算的部分：</p>
+<p>首先是预分频，我们从时钟树设置的FDCAN始终为80MHz，如果预分频设置为1，那么按照公式中的内容</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image12.png" alt="Image" width="865" height="155" loading="lazy" decoding="async"></p>
+<p>我们需要让分母中的TSEG1与TSEG2相加满足80-1=79，这样才能让Baud=1MHz，最终才能满足经典CAN通信的要求。</p>
+<p>按照达妙官方开源例程中的设置，这里我也推荐使用TSEG1=59，TSEG2=20的搭配，这种情况下我们仍然使用SP=（1+ TSEG1）/（1+TSEG1+ TSEG2），这表示信息在总线传播时候的采样范围，最后得出SP=75%，这在工业上处于一个合理范围之内，是可以接受的。</p>
+<p>最后配置我个人配置出的情况如下图所示：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image13.png" alt="Image" width="587" height="673" loading="lazy" decoding="async"></p>
+<h3 id="还有一件事">还有一件事</h3>
+<p>最后，首先要注意的是千万不要忘记找对引脚！</p>
+<p>通过查询达妙MC02开发板的原理图，我们可以看到板子的FDCAN1的两个引脚分别为PD1与PD0，而打开FDCAN1默认提供给我们的引脚却是PA11与PA12，因此这里需要人为打开正确的引脚。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image14.png" alt="Image" width="1280" height="296" loading="lazy" decoding="async"></p>
+<p><img src="/images/posts/H723-Board/FDCAN/image15.png" alt="Image" width="181" height="208" loading="lazy" decoding="async"></p>
+<p>做完这一步之后，我们需要再次回顾一些基础操作：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image16.png" alt="Image" width="1280" height="311" loading="lazy" decoding="async"></p>
+<p><img src="/images/posts/H723-Board/FDCAN/image17.png" alt="Image" width="961" height="361" loading="lazy" decoding="async"></p>
+<p>至此，我们点击右上角的Generate Code即可开启代码层的编写。</p>
+<h2 id="代码层面的变化">代码层面的变化</h2>
+<p>首先由于我们使用的对象从CAN变为FDCAN，所以之前使用的诸如HAL_CAN为前缀的内容都需要改为HAL_FDCAN，在最开始讲解CAN通讯的教程中我们是从构建一段CAN帧并且手动推送到邮箱进行发送的，而我们即使现在使用FDCAN的硬件，但实际上还是构建经典CAN的CAN帧，所以我们不妨来回顾一下之前在经典CAN中的操作：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image18.png" alt="Image" width="945" height="585" loading="lazy" decoding="async"></p>
+<p>之前我们提到，在经典CAN的硬件上，一段CAN帧最重要的三要素就是帧头，数据与邮箱，并且根据C620电调的使用手册配置了帧头中的一些必要的内容，最后在填充数据之后把信息通过函数HAL_CAN_AddTxMessage推送到对应的CAN通道。</p>
+<p>那么FDCAN中的CAN命令发送函数应该怎么去写？</p>
+<p>首先由于我们使用的并不是FDCAN的体系，也就是说和Buffer，消息机制没有任何关系，我们仍然扎根于邮箱驱动的经典CAN体系，但是需要用FDCAN的框架进行对应的配置，那么首先我们要改动的结构是帧头，我们在这里需要改用FDCAN_TxHeaderTypeDef来定义TxHeader，同时对于帧头里需要配置的部分会增多，我们先看图：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image19.png" alt="Image" width="419" height="230" loading="lazy" decoding="async"></p>
+<p>首先是经典CAN同源的内容：</p>
+<ol>
+<li>
+<p>首先Identifier本质上就是StdID，这里使用M3508作测试，自然使用0x200。</p>
+</li>
+<li>
+<p>IdType即IDE，这里我们发送的是标准帧而非扩展帧，所以设置为FDCAN_STANDARD_ID。</p>
+</li>
+<li>
+<p>TxFrameType也就是RTR，我们发送的是数据帧（带数据）而非远程帧（请别人发送），故设置为FDCAN_DATA_FRAME。</p>
+</li>
+<li>
+<p>DataLength也就是DLC，我们仍然是8bytes发送，故设置为FDCAN_DLC_BYTES_8。</p>
+</li>
+</ol>
+<p>下面是FDCAN特有的内容：</p>
+<ol start="5">
+<li>
+<p>然后是FDFormat，我们要明确发送的是经典CAN帧还是FDCAN帧，这里设置为FDCAN_CLASSIC_CAN。</p>
+</li>
+<li>
+<p>BitRateSwitch，我们不使用FDCAN特有的可变波特率功能，故设置FDCAN_BRS_OFF。</p>
+</li>
+</ol>
+<p>最后是一些基本配置上的内容：</p>
+<ol start="7">
+<li>
+<p>ErrorStateIndicator，声明本节点当前的错误状态，可有可无，但最好开着，虽然它默认状态下是0x0U，即打开。</p>
+</li>
+<li>
+<p>TxEventFifoControl，我们不在意哪一帧什么时候发完，所以设置为FDCAN_NO_TX_EVENTS，同时把它是否关闭说清楚对我们后续使用回调函数接受反馈帧非常重要，必须要写。</p>
+</li>
+</ol>
+<p>帧头处理完之后，数据填充自然不必多说，只是最后推送信息的时候不再通过一个直接的邮箱去推送，而是直接把信息推进FIFO队列而不再依赖邮箱，因此我们可以看到HAL_FDCAN_AddMessageToTxFifoQ在命名表意上首先不再带有邮箱元素，并且在传入参数中也去除了邮箱，在某种程度上简化了信息发送过程。</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image20.png" alt="Image" width="977" height="58" loading="lazy" decoding="async"></p>
+<p>最后我们贴一下一个完整的发送函数的变动情况：</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image21.png" alt="Image" width="848" height="581" loading="lazy" decoding="async"></p>
+<p>要想真正发送出去，那么还是需要使用HAL_FDCAN_Start(&amp;hfdcan1);并且在while循环中调用该函数即可</p>
+<p><img src="/images/posts/H723-Board/FDCAN/image22.png" alt="Image" width="415" height="342" loading="lazy" decoding="async"></p>
+<h2 id="结语">结语</h2>
+<p>至此，FDCAN的配置到此结束，在硬件连接合理的情况下，M3508电机转动即代表你成功开启了喵板FDCAN的入门，这是一次硬件上的升级与迁移的变化，也体现了一位嵌入式工程师需要具备的适应多种硬件设施的能力。</p>
+</div><div class="article-end" data-astro-cid-bnohfldf><a class="back" href="/posts/" data-astro-cid-bnohfldf><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-left"><path d="M20 12H4m6-6-6 6 6 6"></path></svg>全部文章</a><a class="back" href="#top" data-astro-cid-bnohfldf>返回顶部<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-up"><path d="M12 20V4m-6 6 6-6 6 6"></path></svg></a></div><nav aria-label="同系列阅读" data-astro-cid-ruv7hgo6><a href="/posts/2-2/" rel="next" data-astro-cid-ruv7hgo6><span data-astro-cid-ruv7hgo6>同系列下一篇 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-right"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></span>达妙MC02之BSP_FDCAN库的重新构建</a></nav></article></div><dialog class="image-viewer" aria-label="查看大图" data-astro-cid-bnohfldf><button class="icon-button" aria-label="关闭大图" data-astro-cid-bnohfldf><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-close"><path d="M5 5l14 14M5 19 19 5"></path></svg></button><img alt="" data-astro-cid-bnohfldf></dialog></main><footer class="wrap" data-astro-cid-q3w3lmez><span data-astro-cid-q3w3lmez>© 2026 CHICHU</span><div class="contacts" data-astro-cid-yvptqzqn><a href="https://github.com/CHICHU0806" target="_blank" rel="noreferrer" data-astro-cid-yvptqzqn>GitHub<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-diagonal"><path d="M5 19 19 5M6 5h13v13"></path></svg></a><a href="mailto:2085219596@qq.com" rel="noreferrer" data-astro-cid-yvptqzqn>Email<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-diagonal"><path d="M5 19 19 5M6 5h13v13"></path></svg></a><a href="https://space.bilibili.com/472337404" target="_blank" rel="noreferrer" data-astro-cid-yvptqzqn>Bilibili<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-diagonal"><path d="M5 19 19 5M6 5h13v13"></path></svg></a><a href="https://www.zhihu.com/people/16-21-89-16" target="_blank" rel="noreferrer" data-astro-cid-yvptqzqn>知乎<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-diagonal"><path d="M5 19 19 5M6 5h13v13"></path></svg></a></div></footer><dialog id="search" aria-label="站内搜索" data-src="/search.json" data-astro-cid-ac66eqjo><div class="search-bar" data-astro-cid-ac66eqjo><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-search"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"></path></svg><input type="search" autofocus aria-label="输入搜索关键词" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" placeholder="搜索文章、项目、标签或章节" data-astro-cid-ac66eqjo><button type="button" aria-label="关闭搜索" data-astro-cid-ac66eqjo>Esc</button></div><p class="search-state" role="status" data-astro-cid-ac66eqjo></p><div class="results" id="search-results" role="listbox" aria-label="搜索结果" data-astro-cid-ac66eqjo></div><template data-astro-cid-ac66eqjo><a role="option" aria-selected="false" tabindex="-1" data-astro-cid-ac66eqjo><span data-astro-cid-ac66eqjo><strong data-astro-cid-ac66eqjo></strong><small data-astro-cid-ac66eqjo></small></span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon icon-diagonal"><path d="M5 19 19 5M6 5h13v13"></path></svg></a></template></dialog><script type="module">var e=e=>e.normalize(`NFKC`).toLowerCase().replace(/[\s_-]+/g,``),t=document.querySelector(`#search`),n=t.querySelector(`input`),r=t.querySelector(`.results`),i=t.querySelector(`[role=status]`),a=t.querySelector(`template`).content.firstElementChild,o,s=-1;function c(){if(!o)return;let t=function(t,n){let r=n.trim().split(/\s+/).map(e).filter(Boolean);return t.flatMap(t=>{let n=[t.title,t.group,...t.tags,t.summary].map(e),i=r.filter(e=>!n.some(t=>t.includes(e))),a=t.headings.map(([t])=>e(t));if(i.some(e=>!a.some(t=>t.includes(e))))return[];let o=i.length?a.findIndex(e=>i.every(t=>e.includes(t))):-1,s=t.headings[o];return[{title:t.title,href:t.href+(s?`#`+encodeURIComponent(s[1]):``),label:s?`章节 · `+s[0]:t.group,titleMatch:r.every(e=>n[0].includes(e))}]}).sort((e,t)=>Number(t.titleMatch)-Number(e.titleMatch))}(o,n.value).map(({href:e,title:t,label:n},r)=>{let i=a.cloneNode(!0);return i.id=`match:${r}`,i.href=e,i.querySelector(`strong`).textContent=t,i.querySelector(`small`).textContent=n,i});n.removeAttribute(`aria-activedescendant`),n.setAttribute(`aria-expanded`,String(t.length>0)),r.replaceChildren(...t),s=-1,r.scrollTop=0,i.textContent=t.length?n.value.trim()?`找到 ${t.length} 条结果`:`全部文章和项目`:`没有匹配的内容，试试其他关键词。`}async function l(){if(t.showModal(),n.focus(),n.select(),!o){i.textContent=`正在加载索引…`;try{let e=await fetch(t.dataset.src);if(!e.ok)throw Error();o=await e.json()}catch{i.textContent=`加载失败，请关闭搜索后重试。`;return}}c()}n.addEventListener(`input`,c),n.addEventListener(`keydown`,e=>{let t=r.querySelectorAll(`a`);if(t.length&&!e.isComposing){if(e.key===`Enter`)e.preventDefault(),t[Math.max(s,0)].click();else if(e.key===`ArrowDown`||e.key===`ArrowUp`){e.preventDefault(),t[s]?.setAttribute(`aria-selected`,`false`);let r=e.key===`ArrowDown`?1:-1;s=s<0?r===1?0:t.length-1:(s+r+t.length)%t.length,t[s].setAttribute(`aria-selected`,`true`),n.setAttribute(`aria-activedescendant`,t[s].id),t[s].scrollIntoView({block:`nearest`})}}}),document.querySelector(`#open-search`).addEventListener(`click`,l),t.querySelector(`button`).addEventListener(`click`,()=>t.close()),r.addEventListener(`click`,e=>{e.target.closest(`a`)&&t.close()}),t.addEventListener(`click`,e=>{e.target===t&&t.close()}),document.addEventListener(`keydown`,e=>{e.isComposing||e.repeat||document.querySelector(`dialog[open]`)||e.target?.closest(`input,textarea,select,[contenteditable]`)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===`k`||e.key===`/`&&!e.ctrlKey&&!e.metaKey&&!e.altKey)&&(e.preventDefault(),l())});</script></body></html><script type="module">var e=document.querySelector(`.prose`),t=document.querySelector(`.reading-progress`),n=document.querySelector(`.toc`),r=matchMedia(`(max-width: 960px)`),i=Array.from(n?.querySelectorAll(`a`)??[]),a=i.map(e=>document.getElementById(decodeURIComponent(e.hash.slice(1)))),o=-1;function s(){n&&(n.open=!r.matches)}s(),r.addEventListener(`change`,s),n?.addEventListener(`click`,e=>{r.matches&&e.target.closest(`a`)&&(n.open=!1)});var c=0;function l(){c||=requestAnimationFrame(()=>{c=0,function(){let s=scrollY+e.getBoundingClientRect().bottom-innerHeight,c=s>0?scrollY/s:0;t.style.transform=`scaleX(${Math.max(0,Math.min(1,c))})`;let l=a.findLastIndex(e=>e.getBoundingClientRect().top<145);if(l===o)return;i[o]?.removeAttribute(`aria-current`),o=l;let u=i[o];if(u&&(u.setAttribute(`aria-current`,`location`),!r.matches&&n?.open)){let e=u.parentElement,t=u.getBoundingClientRect().top-e.getBoundingClientRect().top;(t<0||t+u.offsetHeight>e.clientHeight)&&(e.scrollTop+=t-e.clientHeight/3)}}()})}new ResizeObserver(l).observe(e),window.addEventListener(`scroll`,l,{passive:!0}),window.addEventListener(`resize`,l),l();var u=e.querySelectorAll(`pre,table,.katex-display`);function d(){u.forEach(e=>{e.scrollWidth>e.clientWidth?e.tabIndex=0:e.removeAttribute(`tabindex`)})}new ResizeObserver(d).observe(e),document.fonts.ready.then(d),e.querySelectorAll(`[data-copy-code]`).forEach(e=>{let t=e.closest(`.code-block`),n;e.addEventListener(`click`,async()=>{let r=Array.from(t.querySelectorAll(`.code-line-content`),e=>e.textContent).join(`
+`);try{await navigator.clipboard.writeText(r),e.textContent=`已复制`}catch{let n=document.createElement(`textarea`);n.value=r,n.readOnly=!0,n.setAttribute(`aria-label`,`选中的代码，请手动复制`),n.style.cssText=`display:block;width:100%;padding:10px;font:14px var(--mono);`,t.before(n),n.select(),e.textContent=`已选中，请手动复制`,n.addEventListener(`blur`,()=>n.remove(),{once:!0})}clearTimeout(n),n=window.setTimeout(()=>{e.textContent=`复制代码`},2e3)})});var f=document.querySelector(`.image-viewer`),p=f.querySelector(`img`);f.addEventListener(`click`,()=>f.close()),f.addEventListener(`close`,()=>p.removeAttribute(`src`)),e.querySelectorAll(`img`).forEach((e,t)=>{if(e.closest(`a`))return;let n=/^(image(\.png)?)?$/i.test(e.alt)?`插图 ${t+1}`:e.alt;e.tabIndex=0,e.setAttribute(`role`,`button`),e.setAttribute(`aria-label`,`查看大图，`+n),e.addEventListener(`click`,()=>{p.src=e.currentSrc||e.src,p.alt=n,f.showModal()}),e.addEventListener(`keydown`,t=>{(t.key===`Enter`||t.key===` `)&&(t.preventDefault(),e.click())})});</script>

@@ -1,0 +1,114 @@
+---
+import { nav, site } from '../data/site'
+import { url } from '../lib/links'
+import Icon from './Icon.astro'
+
+const current = Astro.url.pathname.replace(/index\.html$/, '')
+const active = (path: string) => path ? current.startsWith(url(path)) : current === url()
+---
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="wordmark" href={url()} aria-label={`${site.name} 首页`}>
+            <span class="horse" style={{ maskImage: `url("${url('mark.png')}")` }}></span>
+            <span>{site.name}</span>
+        </a>
+        <nav aria-label="主导航">
+            {nav.map(({ path, label }) => (
+                <a href={url(path)} aria-current={active(path) ? 'page' : undefined}>{label}</a>
+            ))}
+        </nav>
+        <div class="tools with-js">
+            <button class="icon-button" id="open-search" type="button" aria-haspopup="dialog" aria-controls="search"
+                    aria-label="搜索文章和项目" aria-keyshortcuts="Control+k Meta+k /" title="搜索 (Ctrl / ⌘ K)">
+                <Icon name="search" />
+            </button>
+            <button class="icon-button" id="theme" type="button" aria-label="深色模式" aria-pressed="false">
+                <Icon name="moon" />
+                <Icon name="sun" />
+            </button>
+        </div>
+    </div>
+</header>
+
+<script>
+    const root = document.documentElement
+    const toggle = document.querySelector<HTMLButtonElement>('#theme')!
+    function setTheme(dark: boolean) {
+        root.dataset.theme = dark ? 'dark' : 'light'
+        toggle.setAttribute('aria-pressed', String(dark))
+        toggle.title = dark ? '切换到浅色模式' : '切换到深色模式'
+    }
+    setTheme(root.dataset.theme === 'dark')
+    toggle.addEventListener('click', () => {
+        setTheme(root.dataset.theme !== 'dark')
+        try { localStorage.setItem('chichu:theme', root.dataset.theme!) } catch { /* Session only */ }
+    })
+    window.addEventListener('pageshow', () => {
+        try { setTheme(localStorage.getItem('chichu:theme') === 'dark') } catch { /* No storage */ }
+    })
+</script>
+
+<style>
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--paper) 90%, transparent);
+        backdrop-filter: blur(18px);
+    }
+    .header-inner, nav, .wordmark, .tools { display: flex; align-items: center }
+    .header-inner { height: var(--header) }
+    .wordmark {
+        gap: 12px;
+        margin-right: auto;
+        color: var(--ink);
+        font: 750 20px/1 var(--sans);
+        letter-spacing: .045em;
+    }
+    .horse {
+        width: 31px;
+        height: 36px;
+        mask: center / contain no-repeat;
+        background: var(--purple);
+    }
+    nav { gap: clamp(28px, 3.1vw, 48px) }
+    nav a {
+        position: relative;
+        padding-block: 14px;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: .05em;
+    }
+    nav a[aria-current] { color: var(--purple); font-weight: 700 }
+    nav a::after {
+        content: '';
+        position: absolute;
+        bottom: 4px;
+        left: 50%;
+        width: 18px;
+        height: 2px;
+        background: var(--gold);
+        transform: translateX(-50%) scaleX(0);
+        transition: transform .2s ease;
+    }
+    nav a[aria-current]::after, nav a:hover::after { transform: translateX(-50%) scaleX(1) }
+    .tools { gap: 6px; margin-left: 38px }
+    .tools::before { content:''; height: 19px; width: 1px; background: var(--line); margin-right: 18px }
+    :global([data-theme=dark]) #theme :global(.icon-moon),
+    :global(html:not([data-theme=dark])) #theme :global(.icon-sun) { display: none }
+    @media (max-width: 730px) {
+        .wordmark { gap: 8px; font-size: 16px }
+        .horse { width: 26px; height: 30px }
+        .tools { margin-left: 16px; gap: 0 }
+        .tools::before { margin-right: 9px }
+        nav { gap: 20px }
+        nav a { font-size: 14px }
+    }
+    @media (max-width: 560px) {
+        .wordmark span + span, .tools::before { display:none }
+        .wordmark { margin-right: 0 }
+        .header-inner { justify-content: space-between }
+        .tools { margin-left: 0; margin-right: -7px }
+        nav { gap: clamp(13px, 4.7vw, 24px) }
+    }
+</style>

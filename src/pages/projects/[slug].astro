@@ -1,0 +1,27 @@
+---
+import Article from '../../layouts/Article.astro'
+import PostList from '../../components/PostList.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import { getLinkedContent, type Project, type Post } from '../../lib/content'
+
+export async function getStaticPaths() {
+    const { projects } = await getLinkedContent()
+    return projects.map(props => ({
+        params: { slug: props.project.id },
+        props,
+    }))
+}
+interface Props { project: Project; related: Post[] }
+const { project, related } = Astro.props
+---
+<Article entry={project}>
+    {related.length > 0 && (
+        <section data-related>
+            <SectionHead title="相关文章" />
+            <PostList posts={related} />
+        </section>
+    )}
+</Article>
+<style>
+    section { margin-top: 54px }
+</style>

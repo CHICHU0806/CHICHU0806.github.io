@@ -1,16 +1,24 @@
-# 达妙MC02之FDCAN初步配置方法
+---
+slug: "2-1"
+title: "达妙MC02之FDCAN初步配置方法"
+date: "2026-06-09"
+series: "h723"
+order: 1
+tags: ["达妙MC02","FDCAN"]
+summary: "在达妙 MC02 上配置 FDCAN，理清硬件连接、时序和发送流程。"
+---
 
 | 版本号     | 修订时间          | 修订内容          |
 |---------|---------------|---------------|
 | *V1\.0* | *2026\.1\.15* | *进行了教程的第一版撰写* |
 
-# 大疆C板目前面临的一些问题
+## 大疆C板目前面临的一些问题
 
 由于车载电机的增多，并且一个CAN线的负载最多支持6\-\-7个电机，超出这个数量就会导致CAN信号的丢失，所以对于大部分兵种我们准备采用达妙的MC02型开发板作为最终实际上场参赛的车辆的主控板，其拥有的三路FDCAN和多外设总线可以很好地支持大部分情况下的硬件开销，并且在价格上优于大疆C板，所以相对来说是一个性价比较高的选择，在大家有了使用大疆C板的经历后，我会用同样的方式带大家再走一遍喵板的用法。
 
-# CubeMX配置
+## CubeMX配置
 
-## debug设置位置的变动
+### debug设置位置的变动
 
 首先按照工程创建的顺序，在Clion新建项目并且打开CubeMX进行芯片的选型，这里采用STM32H724VGT6。当我们进入配置界面后，首先还是先选择DEBUG模式，在之前使用大疆C板的时候我们在SYS中选择了Serial Wire作为debug模式，但是在喵板上他把这个选择的部分移动到了最下方
 
@@ -18,13 +26,13 @@
 
 如果忘记选择这一项同样会导致成砖，那么这一块的处理办法还是和F103相同，只需要短接开发板上BOOT的两个孔位即可更改启动方式解除锁死状态。
 
-## 先禁用MPU与Cache
+### 先禁用MPU与Cache
 
 在配置时钟树之前， 还需要将System Core中CORTEX\-M的Speculation default mode从Enabled改成Disabled，先关闭MPU和Cache可以避免不必要的麻烦（比如进入无意义的HardFault等情况）。
 
 MPU（Memory Protection Unit 内存保护单元）与Cache（高速缓存）主要使用范围在DMA与RTOS相关部分，关于这两个的具体使用方式会在后期补上。
 
-## 时钟树配置
+### 时钟树配置
 
 接下来首先还是老样子，在RCC中启用晶振作为外部时钟源。
 
@@ -38,7 +46,7 @@ MPU（Memory Protection Unit 内存保护单元）与Cache（高速缓存）主�
 
 ![Image](/images/posts/H723-Board/FDCAN/image4.png)
 
-## 项目管理配置
+### 项目管理配置
 
 我们仍然采用Clion作为编译器，用CMake指导编译，因此需要在Toolchain中选择CMake
 
@@ -50,15 +58,13 @@ MPU（Memory Protection Unit 内存保护单元）与Cache（高速缓存）主�
 
 综上，我们在CubeMX配置的内容就已经基本完成，我们现在可以直接使用电机外设进行测试。
 
-# FDCAN配置
+## FDCAN配置
 
 在使用电机之前，你一定会去寻找如同我们F4入门中的CAN通信配置选项，但是对于H7系列板只有FDCAN而没有CAN选项，在具体配置之前让我们先简单认识一下FDCAN。
 
-## 什么是FDCAN，为什么使用FDCAN？
+### 什么是FDCAN，为什么使用FDCAN？
 
-首先先放一个官方介绍在这里
-
-https://www.st.com/content/ccc/resource/technical/document/application\_note/group1/98/6e/46/61/6e/2e/45/b0/DM00625700/files/DM00625700\.pdf/jcr:content/translations/en\.DM00625700\.pdf
+首先放一份官方介绍，[ST 应用笔记 AN5348 · STM32 的 FDCAN 外设（PDF）](https://www.st.com/content/ccc/resource/technical/document/application_note/group1/98/6e/46/61/6e/2e/45/b0/DM00625700/files/DM00625700.pdf/jcr%3Acontent/translations/en.DM00625700.pdf)。
 
 接下来我们具体介绍一下：
 
@@ -80,9 +86,9 @@ https://www.st.com/content/ccc/resource/technical/document/application\_note/gro
 
 这不是 STM32 特有，是**行业标准实现**。
 
-## CAN与FDCAN有什么区别？
+### CAN与FDCAN有什么区别？
 
-### FDCAN 是“消息驱动”的，不是“邮箱驱动”的
+#### FDCAN 是“消息驱动”的，不是“邮箱驱动”的
 
 传统 CAN（你可能见过）：
 
@@ -92,7 +98,7 @@ https://www.st.com/content/ccc/resource/technical/document/application\_note/gro
 
 我们会使用HAL\_CAN\_AddTxMessage这类HAL库函数来对发送信息进行处理
 
-### FDCAN 的思维方式是“一切都是Message RAM里的消息对象”
+#### FDCAN 的思维方式是“一切都是Message RAM里的消息对象”
 
 包括：
 
@@ -102,7 +108,7 @@ https://www.st.com/content/ccc/resource/technical/document/application\_note/gro
 
 CPU 并不是直接“操作寄存器”，而是**在一块专用RAM里读写消息结构**
 
-### FDCAN 有一块”专属Message RAM”
+#### FDCAN 有一块”专属Message RAM”
 
 这块 RAM：
 
@@ -118,7 +124,7 @@ CPU 并不是直接“操作寄存器”，而是**在一块专用RAM里读写�
 
 切得不合理：轻则收不到，重则初始化失败。
 
-### FDCAN 时钟源变动，与APB切割了
+#### FDCAN 时钟源变动，与APB切割了
 
 FDCAN相较于经典CAN，时钟不再挂在在APB总线上，也就是说在配置波特率的时候必须认识到，现在由Kernel Clock（内核时钟）来决定FDCAN的频率。
 
@@ -141,7 +147,7 @@ FDCAN相较于经典CAN，时钟不再挂在在APB总线上，也就是说在配
 
 理解了这一部分之后我们才真正地能够使用H7系列的PLL对外设时钟进行控制，当然如上图所示我们要使用的DIVQ已经从4改为6才能输出80MHz使用，这也是因为原来的120MHz过快在计算波特率为1MHz的时候不太容易计算，因此才改为80MHz，同样这也是达妙科技官方开源例程中所使用的主流控制频率。
 
-## CAN和FDCAN的关系
+### CAN和FDCAN的关系
 
 CAN：
 
@@ -157,7 +163,7 @@ FDCAN：
 
 - 控制器是**同一个 FDCAN**
 
-## FDCAN 和“中断/DMA/轮询”的关系
+### FDCAN 和“中断/DMA/轮询”的关系
 
 FDCAN 提供三种取消息方式：
 
@@ -167,7 +173,7 @@ FDCAN 提供三种取消息方式：
 
 3. DMA：高性能，必须配置Cache/MPU
 
-## 所以到底怎么配？
+### 所以到底怎么配？
 
 在配置之前我们要明确一个事情，FDCAN主要用于汽车控制领域这种信号量负载及其大的领域，而我们RoboMaster赛事普遍使用的无刷电机基本都是1Mbps的8位经典CAN协议，之所以在H7配置FDCAN不是为了优化CAN性能，而是H7只有FDCAN而没有经典CAN的配置选项，而FDCAN又能够兼容经典CAN，因此我们要掌握配置FDCAN的能力。
 
@@ -181,7 +187,7 @@ FDCAN 提供三种取消息方式：
 
 而在他们之中我们需要操心的只有Basic Parameters与Bit Timings Parameters，Clock Calibration Unit属于FDCAN的延展特性，因此不在考虑范围之内。
 
-### Basic Parameters
+#### Basic Parameters
 
 首先是基本要素的配置，他主要分为四个部分：
 
@@ -265,13 +271,13 @@ Buffer在某种程度上可以特指一块内存空间，也就是说当我们�
 
 最后三项分别为FIFO深度，传输模式，和传输位大小，其中深度和最大容量均设置为10是一个比较保守的策略，一般常见情况是8\~16；而传输模式是在FIFO与QUEUE中进行选择，这里我们自然选择前者；最后是老样子，仍然采用8bytes即可。
 
-### Clock Calibration Unit
+#### Clock Calibration Unit
 
 CCU是FDCAN在其专属模式下用来自动校准位时间、补偿时钟误差的硬件模块。
 
 而不用管，默认disable即可。
 
-### Bit Timing Parameters
+#### Bit Timing Parameters
 
 这里则是我们老生常谈的内容，在此处我们简单回顾一下之前在F407上进行CAN波特率计算的部分：
 
@@ -287,7 +293,7 @@ CCU是FDCAN在其专属模式下用来自动校准位时间、补偿时钟误差
 
 ![Image](/images/posts/H723-Board/FDCAN/image13.png)
 
-## 还有一件事
+### 还有一件事
 
 最后，首先要注意的是千万不要忘记找对引脚！
 
@@ -305,7 +311,7 @@ CCU是FDCAN在其专属模式下用来自动校准位时间、补偿时钟误差
 
 至此，我们点击右上角的Generate Code即可开启代码层的编写。
 
-# 代码层面的变化
+## 代码层面的变化
 
 首先由于我们使用的对象从CAN变为FDCAN，所以之前使用的诸如HAL\_CAN为前缀的内容都需要改为HAL\_FDCAN，在最开始讲解CAN通讯的教程中我们是从构建一段CAN帧并且手动推送到邮箱进行发送的，而我们即使现在使用FDCAN的硬件，但实际上还是构建经典CAN的CAN帧，所以我们不妨来回顾一下之前在经典CAN中的操作：
 
@@ -353,9 +359,6 @@ CCU是FDCAN在其专属模式下用来自动校准位时间、补偿时钟误差
 
 ![Image](/images/posts/H723-Board/FDCAN/image22.png)
 
-# 结语
+## 结语
 
 至此，FDCAN的配置到此结束，在硬件连接合理的情况下，M3508电机转动即代表你成功开启了喵板FDCAN的入门，这是一次硬件上的升级与迁移的变化，也体现了一位嵌入式工程师需要具备的适应多种硬件设施的能力。
-
-
-

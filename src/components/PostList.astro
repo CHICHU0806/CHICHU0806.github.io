@@ -1,0 +1,77 @@
+---
+import type { Post } from '../lib/content'
+import { entryUrl } from '../lib/links'
+import { series } from '../data/series'
+import Icon from './Icon.astro'
+
+interface Props { posts: Post[]; detailed?: boolean }
+const { posts, detailed = false } = Astro.props
+---
+{posts.length === 0 && <p class="empty">这个合集还没有发布文章。</p>}
+{posts.length > 0 && (
+    <ul class:list={['posts', { detailed }]}>
+        {posts.map(post => (
+            <li>
+                <a href={entryUrl(post)}>
+                    <time class="date" datetime={post.data.date}>{post.data.date.replaceAll('-', '.')}</time>
+                    <span class="entry">
+                        <strong>{post.data.title}</strong>
+                        {post.data.featured && <span class="featured" role="img" aria-label="精选文章" title="精选文章"><Icon name="bookmark" size={16} /></span>}
+                        {detailed && <span class="summary">{post.data.summary}</span>}
+                    </span>
+                    <span class="category">{series[post.data.series].title}</span>
+                    <Icon name="diagonal" size={18} />
+                </a>
+            </li>
+        ))}
+    </ul>
+)}
+<style>
+    ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line) }
+    li { border-bottom: 1px solid var(--line) }
+    a {
+        display: grid;
+        grid-template-columns: 115px minmax(0, 1fr) auto 20px;
+        align-items: center;
+        gap: 24px;
+        padding: 24px 2px;
+    }
+    strong {
+        font-size: 19px;
+        line-height: 1.55;
+        font-weight: 600;
+        letter-spacing: .005em;
+        color: var(--ink);
+        transition: color .2s;
+    }
+    .featured { color: var(--gold); margin-left: 9px; white-space: nowrap }
+    .featured :global(svg) { fill: currentColor; vertical-align: -1px }
+    .category, .summary { color: var(--muted) }
+    .category { font-size: 14px }
+    .summary { display: block; font-size: 15px; margin-top: 7px }
+    a > :global(.icon-diagonal) { color: var(--muted); transition: transform .2s, color .2s }
+    a:is(:hover,:focus-visible) strong, a:is(:hover,:focus-visible) > :global(.icon-diagonal) { color: var(--purple) }
+    a:is(:hover,:focus-visible) > :global(.icon-diagonal) { transform: translate(3px,-3px) }
+    .detailed a { padding-block: 30px; align-items: baseline }
+    .detailed strong { font-size: 21px }
+    .detailed a > :global(.icon-diagonal) { align-self: start; margin-top: 7px }
+    @media (max-width: 850px) {
+        a { grid-template-columns: 105px minmax(0,1fr) auto 20px; gap: 12px }
+        strong, .detailed strong { font-size: 17px }
+    }
+    @media (max-width: 700px) {
+        a, .detailed a {
+            grid-template-columns: auto 1fr 18px;
+            grid-template-areas: 'date category arrow' 'entry entry entry';
+            align-items: center;
+            padding: 19px 0;
+            gap: 6px 14px;
+        }
+        .entry { grid-area: entry }
+        time { grid-area: date; font-size: 13px }
+        .category { grid-area: category; font-size: 13px }
+        a > :global(.icon-diagonal) { grid-area: arrow; width: 15px }
+        .detailed a > :global(.icon-diagonal) { margin-top: 2px }
+        .summary { font-size: 14px }
+    }
+</style>

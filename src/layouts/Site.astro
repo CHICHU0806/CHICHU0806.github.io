@@ -1,0 +1,70 @@
+---
+import { site } from '../data/site'
+import { url } from '../lib/links'
+import Header from '../components/Header.astro'
+import ContactLinks from '../components/ContactLinks.astro'
+import Search from '../components/Search.astro'
+import '../theme.css'
+import '../styles/base.css'
+
+interface Props {
+    title?: string
+    description?: string
+    article?: boolean
+    noindex?: boolean
+}
+const { title, description = site.description, article = false, noindex = false } = Astro.props
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.headline}`
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined
+---
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content={site.name} />
+        {noindex && <meta name="robots" content="noindex" />}
+        {canonical && <link rel="canonical" href={canonical} />}
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        <meta property="og:site_name" content={site.name} />
+        <link rel="icon" type="image/png" href={url('mark.png')} />
+        <script is:inline>
+            document.documentElement.classList.add('js')
+            try {
+                if (localStorage.getItem('chichu:theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+            } catch {}
+        </script>
+        <slot name="head" />
+    </head>
+    <body id="top">
+        <a class="skip-link" href="#main">跳到正文</a>
+        <Header />
+        <main class="wrap" id="main"><slot /></main>
+        <footer class="wrap">
+            <span>© {new Date().getFullYear()} {site.name}</span>
+            <ContactLinks />
+        </footer>
+        <Search />
+    </body>
+</html>
+<style>
+    footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 29px 0 38px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+        color: var(--muted);
+    }
+    footer span { letter-spacing: .045em; font-size: 13px }
+    @media (max-width: 600px) {
+        footer { flex-direction: column-reverse; align-items: start; font-size: 13px }
+    }
+</style>

@@ -1,0 +1,42 @@
+---
+import Site from '../layouts/Site.astro'
+import { series, seriesIds, type SeriesId } from '../data/series'
+import { getPosts, groupBySeries } from '../lib/content'
+import { url, seriesUrl } from '../lib/links'
+import PostList from './PostList.astro'
+
+interface Props { active?: SeriesId | 'featured' }
+const { active } = Astro.props
+const posts = await getPosts()
+const groups = groupBySeries(posts)
+const featured = posts.filter(item => item.data.featured)
+const choices = [
+    { id: undefined, title: '全部', href: url('posts/'), list: posts, description: '潦草写就，有错请纠。' },
+    { id: 'featured', title: '精选', href: url('posts/featured/'), list: featured, description: '如果刚开始接触电控，可以先读这几篇。' },
+    ...seriesIds.map(id => ({ id, ...series[id], href: seriesUrl(id), list: groups[id] ?? [] })),
+]
+const current = choices.find(item => item.id === active)!
+---
+<Site title={active ? current.title + ' · 文章' : '文章'} description={current.description}>
+    <header class="page-head">
+        <h1>文章</h1>
+        <p>{current.description}</p>
+    </header>
+    <nav aria-label="筛选文章">
+        {choices.map(({ id, title, href, list }) => (
+            <a href={href} aria-current={active === id ? 'page' : undefined}>{title}<sup>{list.length}</sup></a>
+        ))}
+    </nav>
+    <PostList posts={current.list} detailed />
+</Site>
+<style>
+    nav { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 32px; margin: -10px 0 22px }
+    nav a { font-size: 15px; color: var(--muted); padding-block: 5px }
+    nav a:hover, nav a[aria-current] { color: var(--purple) }
+    nav a[aria-current] { font-weight: 700 }
+    sup { font: 12px var(--mono); margin-left: 5px }
+    @media (max-width: 730px) {
+        nav { gap: 4px 20px }
+        nav a { font-size: 14px }
+    }
+</style>

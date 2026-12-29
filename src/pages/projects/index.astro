@@ -1,0 +1,13 @@
+---
+import Site from '../../layouts/Site.astro'
+import ProjectList from '../../components/ProjectList.astro'
+import { getProjects } from '../../lib/content'
+const projects = await getProjects()
+---
+<Site title="项目" description="CHICHU 的机器人电控与运动控制项目。">
+    <header class="page-head">
+        <h1>项目</h1>
+        <p>从传感器读数到机器人运动，记下我做过的东西。</p>
+    </header>
+    <ProjectList projects={projects} />
+</Site>

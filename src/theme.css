@@ -1,34 +1,49 @@
+/* Colours and typography shared across the site. */
+@font-face {
+    font-family: 'Noto Serif SC Display';
+    src: url('/fonts/noto-serif-sc-700.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
-    --color-bg: #fbf8ff;
-    --color-bg-soft: #f4edff;
-    --color-surface: #ffffff;
+    color-scheme: light;
+    --paper: #fcfbfe;
+    --surface: #fff;
+    --ink: #2b163e;
+    --text: #3f364b;
+    --muted: #6f647b;
+    --purple: #6938a7;
+    --purple-hover: #502381;
+    --tint: #f2edf8;
+    --gold: #c39847;
+    --gold-ink: #926519;
+    --line: #e5dfec;
+    --focus: #9255d9;
+    --sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --display: 'Noto Serif SC Display', 'Songti SC', 'STSong', 'SimSun', serif;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+    --width: 1120px;
+    --gutter: clamp(22px, 6vw, 94px);
+    --header: 86px;
+}
 
-    --color-purple-deep: #2b123f;
-    --color-purple-main: #6d3bbd;
-    --color-purple-soft: #efe3ff;
-    --color-purple-line: rgba(109, 59, 189, 0.22);
+:root[data-theme=dark] {
+    color-scheme: dark;
+    --paper: #15111b;
+    --surface: #201a29;
+    --ink: #f8f2ff;
+    --text: #d9d2e2;
+    --muted: #afa3bb;
+    --purple: #c9a4ff;
+    --purple-hover: #dac1ff;
+    --tint: #2a2137;
+    --gold: #e4ba73;
+    --gold-ink: #e4ba73;
+    --line: #3b3047;
+    --focus: #d4acff;
+}
 
-    --color-gold: #c9a24d;
-    --color-gold-soft: #f4e6bd;
-
-    --color-black: #15121a;
-    --color-text: #2a2433;
-    --color-muted: #766d82;
-    --color-line: rgba(43, 18, 63, 0.16);
-
-    --shadow-line: 8px 8px 0 rgba(43, 18, 63, 0.14);
-    --shadow-line-gold: 8px 8px 0 rgba(201, 162, 77, 0.22);
-
-    --radius-lg: 0;
-    --radius-md: 0;
-    --radius-sm: 0;
-
-    --page-width: 1120px;
-
-    --font-main:
-            Inter,
-            "Segoe UI",
-            "Microsoft YaHei",
-            "PingFang SC",
-            sans-serif;
+@media (max-width: 730px) {
+    :root { --header: 66px }
 }

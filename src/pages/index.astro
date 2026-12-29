@@ -1,0 +1,116 @@
+---
+import Site from '../layouts/Site.astro'
+import PostList from '../components/PostList.astro'
+import ProjectList from '../components/ProjectList.astro'
+import SectionHead from '../components/SectionHead.astro'
+import Icon from '../components/Icon.astro'
+import Gyroscope from '../components/gyroscope/Gyroscope.astro'
+import { site } from '../data/site'
+import { getPosts, getProjects } from '../lib/content'
+import { url } from '../lib/links'
+
+const [posts, projects] = await Promise.all([getPosts(), getProjects()])
+const latest = posts.slice(0, 3)
+const featured = projects.filter(project => project.data.featured).slice(0, 2)
+---
+<Site>
+    <script is:inline slot="head" define:vars={{ base: url() }}>
+        // Preserve bookmarks to the former hash router, without accepting arbitrary redirect URLs.
+        function followBookmark() {
+            let route
+            try { route = decodeURIComponent(location.hash) } catch { return }
+            if (route === '#/') history.replaceState(null, '', base)
+            if (/^#\/((?:posts|projects)(?:\/[a-z0-9-]+)?|about)\/?$/i.test(route)) {
+                location.replace(base + route.slice(2).replace(/\/?$/, '/'))
+            }
+        }
+        followBookmark()
+        window.addEventListener('hashchange', followBookmark)
+    </script>
+    <section class="hero" aria-labelledby="name">
+        <div class="introduction">
+            <p class="motto" lang="ja">
+                <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C13.2 8.6 15.4 10.8 24 12 15.4 13.2 13.2 15.4 12 24 10.8 15.4 8.6 13.2 0 12 8.6 10.8 10.8 8.6 12 0Z" />
+                </svg>
+                {site.motto}
+            </p>
+            <h1 id="name" class="display">{site.headline}<span aria-hidden="true"></span></h1>
+            <p class="bio">我是 <strong>{site.name}</strong>，重庆大学千里战队电控组成员。<br />
+                这里记录我的嵌入式开发与机器人运动控制实践。</p>
+            <div class="hero-links">
+                <a href={url('posts/')} class="action">阅读文章 <Icon name="right" size={18} /></a>
+                <a href={url('projects/')} class="text-link">查看项目 <Icon name="diagonal" size={16} /></a>
+            </div>
+        </div>
+        <Gyroscope />
+    </section>
+    <section class="latest">
+        <SectionHead title="最近文章" label="全部文章" href={url('posts/')} />
+        <PostList posts={latest} />
+    </section>
+    {featured.length > 0 && (
+        <section class="featured">
+            <SectionHead title="精选项目" label="全部项目" href={url('projects/')} />
+            <ProjectList projects={featured} heading="h3" />
+        </section>
+    )}
+</Site>
+
+<style>
+    .hero {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1.12fr 1fr;
+        min-height: clamp(510px, 43.5vw, 630px);
+        padding: 40px 0 68px;
+        gap: 12px;
+    }
+    .motto {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--gold-ink);
+        font-weight: 500;
+        font-size: 15px;
+        letter-spacing: .2em;
+    }
+    .motto svg { color: var(--gold) }
+    h1 {
+        margin: 20px 0 23px -.04em;
+        font-size: clamp(60px, 6vw, 88px);
+        line-height: 1.26;
+        letter-spacing: .005em;
+        white-space: nowrap;
+    }
+    h1 span {
+        display: inline-block;
+        width: .135em;
+        height: .135em;
+        margin-left: .13em;
+        border-radius: 50%;
+        background: var(--gold);
+    }
+    .bio { font-size: clamp(16px, 1.25vw, 18px); color: var(--text); line-height: 2; letter-spacing: .01em }
+    .bio strong { font-weight: 650; color: var(--purple); letter-spacing: .03em }
+    .hero-links { display: flex; gap: 34px; margin-top: 34px; align-items: center }
+    .hero-links .text-link { color: var(--ink) }
+    .hero-links .text-link:hover { color: var(--purple) }
+    .featured { margin-top: clamp(74px, 7vw, 108px) }
+    @media (min-width: 731px) and (max-width: 990px) {
+        .hero { grid-template-columns: 1.2fr 1fr }
+        .bio { font-size: 15px }
+    }
+    @media (max-width: 730px) {
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 52px 0 50px }
+        h1 { font-size: clamp(46px, 13vw, 76px); margin-block: 14px 18px }
+        .bio { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.9 }
+        .hero-links { margin-top: 25px; gap: 28px }
+        .motto { font-size: 13px; gap: 9px }
+        .motto svg { width: 17px }
+    }
+    @media (max-width: 353px) {
+        .bio br { display: none }
+        .bio { text-wrap: balance }
+    }
+</style>

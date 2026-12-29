@@ -1,0 +1,42 @@
+---
+import type { Project } from '../lib/content'
+import { entryUrl } from '../lib/links'
+import Icon from './Icon.astro'
+interface Props { projects: Project[]; heading?: 'h2' | 'h3' }
+const { projects, heading: Heading = 'h2' } = Astro.props
+---
+{!projects.length && <p class="empty">暂时还没有发布项目。</p>}
+{projects.map(project => (
+    <article>
+        <a href={entryUrl(project)}>
+            <div class="meta">
+                <time class="date" datetime={project.data.date}>{project.data.date.replaceAll('-', '.')}</time>
+                <span>{project.data.category}</span>
+            </div>
+            <div>
+                <Heading class="project-title">{project.data.title}</Heading>
+                <p>{project.data.summary}</p>
+                <div class="tech">{project.data.tags.join('　/　')}</div>
+            </div>
+            <Icon name="diagonal" size={24} />
+        </a>
+    </article>
+))}
+<style>
+    article { border-block: 1px solid var(--line) }
+    article + article { border-top: 0 }
+    a { display: grid; grid-template-columns: 115px 1fr 32px; gap: 24px; padding: 34px 2px 36px }
+    .meta { display: flex; flex-direction: column; gap: 5px; padding-top: 6px }
+    .project-title { font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; line-height: 1.5; transition: color .2s }
+    p { margin-top: 12px; color: var(--text); max-width: 40em; text-wrap: pretty }
+    .tech { margin-top: 20px; color: var(--purple); font: 14px/1.7 var(--mono) }
+    a > :global(svg) { margin-top: 4px; transition: transform .2s }
+    a:is(:hover,:focus-visible) .project-title { color: var(--purple) }
+    a:is(:hover,:focus-visible) > :global(svg) { transform: translate(4px,-4px) }
+    @media (max-width: 730px) {
+        a { grid-template-columns: 1fr 20px; gap: 12px; padding: 23px 0 }
+        .meta { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; padding-top: 0 }
+        p { font-size: 15px }
+        .tech { font-size: 12px; margin-top: 14px }
+    }
+</style>

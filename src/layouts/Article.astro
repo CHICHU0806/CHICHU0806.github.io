@@ -1,0 +1,156 @@
+---
+import { render } from 'astro:content'
+import Site from './Site.astro'
+import Icon from '../components/Icon.astro'
+import type { Entry } from '../lib/content'
+import { series } from '../data/series'
+import { url, seriesUrl } from '../lib/links'
+import mathStyles from 'katex/dist/katex.min.css?url'
+import '../styles/prose.css'
+
+interface Props { entry: Entry }
+const { entry } = Astro.props
+const { Content, headings, remarkPluginFrontmatter } = await render(entry)
+const sections = headings.filter(item => item.depth <= 4)
+const { title, summary, date, tags } = entry.data
+const isPost = entry.collection === 'posts'
+const group = isPost ? series[entry.data.series].title : entry.data.category
+const groupLink = isPost ? seriesUrl(entry.data.series) : url('projects/')
+---
+<Site title={title} description={summary} article>
+    <Fragment slot="head">
+        {remarkPluginFrontmatter.hasMath && <link rel="stylesheet" href={mathStyles} />}
+    </Fragment>
+    <div class="reading-progress with-js" aria-hidden="true"></div>
+    <div class:list={['article-page', { 'no-toc': !sections.length }]}>
+        <header class="article-top">
+            <a href={url(entry.collection + '/')} class="back"><Icon name="left" size={17} />返回{isPost ? '文章' : '项目'}</a>
+            <div class="byline">
+                <a href={groupLink}>{group}</a>
+                <time class="date" datetime={date}>{date.replaceAll('-', '.')}</time>
+            </div>
+            <h1>{title}</h1>
+            <div class="tags">{tags.map(tag => <span>#{tag}</span>)}</div>
+        </header>
+        {sections.length > 0 && (
+            <aside>
+                <details class="toc" open>
+                    <summary><Icon name="list" size={17} /> 目录 <Icon name="down" size={16} /></summary>
+                    <nav aria-label="文章目录">
+                        {sections.map(({ slug, depth, text }) => (
+                            <a class={`level-${depth}`} href={'#' + encodeURIComponent(slug)}>{text}</a>
+                        ))}
+                    </nav>
+                </details>
+            </aside>
+        )}
+        <article>
+            <div class="prose"><Content /></div>
+            <div class="article-end">
+                <a class="back" href={url(entry.collection + '/')}><Icon name="left" size={16} />全部{isPost ? '文章' : '项目'}</a>
+                <a class="back" href="#top">返回顶部<Icon name="up" size={15} /></a>
+            </div>
+            <slot />
+        </article>
+    </div>
+    <dialog class="image-viewer" aria-label="查看大图">
+        <button class="icon-button" aria-label="关闭大图"><Icon name="close" /></button>
+        <img alt="" />
+    </dialog>
+</Site>
+<script>
+    import '../scripts/reader'
+</script>
+
+<style>
+    .article-page {
+        display: grid;
+        grid-template-areas: 'header toc' 'content toc';
+        grid-template-columns: minmax(0, 775px) minmax(195px, 236px);
+        gap: 0 clamp(48px, 7vw, 109px);
+        margin-top: clamp(38px, 5.2vw, 74px);
+    }
+    .article-page.no-toc { display: block; max-width: 775px; margin-inline: auto }
+    .article-top { grid-area: header; border-bottom: 1px solid var(--line); padding-bottom: 33px }
+    .back, .byline, .tags, summary { display: flex; align-items: center; gap: 8px }
+    .back { width: fit-content; font-size: 14px; color: var(--muted) }
+    .back:hover { color: var(--purple) }
+    .byline { margin-block: 38px 15px; color: var(--purple); font-size: 14px; gap: 17px }
+    .byline time { display: flex; align-items: center; gap: 17px }
+    .byline time::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: var(--gold) }
+    h1 { font-size: clamp(28px, 3.1vw, 43px); line-height: 1.43; overflow-wrap: anywhere }
+    .tags { margin-top: 18px; gap: 6px 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px }
+    article { grid-area: content; min-width: 0 }
+    aside { grid-area: toc; min-width: 0 }
+    .toc { position: sticky; top: calc(var(--header) + 24px); font-size: 14px }
+    summary {
+        list-style: none;
+        font-weight: 600;
+        letter-spacing: .05em;
+        color: var(--ink);
+        cursor: pointer;
+    }
+    summary::-webkit-details-marker { display: none }
+    summary :global(.icon-down) { margin-left: auto; color: var(--muted); transform: rotate(-90deg) }
+    [open] summary :global(.icon-down) { transform: none }
+    nav {
+        max-height: calc(100dvh - var(--header) - 110px);
+        margin-top: 18px;
+        overflow-y: auto;
+        border-left: 1px solid var(--line);
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+    }
+    nav a {
+        display: block;
+        padding: 6px 7px 6px 14px;
+        line-height: 1.65;
+        border-left: 2px solid transparent;
+        overflow-wrap: anywhere;
+        outline-offset: -2px;
+    }
+    nav a:is(:hover,[aria-current]) { color: var(--purple); border-color: var(--gold) }
+    .level-3, .level-4 { color: var(--muted); padding-left: 26px; font-size: 13px }
+    .level-4 { padding-left: 38px }
+    .reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 15;
+        width: 100%;
+        height: 3px;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+    .article-end {
+        border-top: 1px solid var(--line);
+        padding-top: 25px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .image-viewer {
+        max-width: 96vw;
+        max-height: 96dvh;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+    .image-viewer::backdrop { background: #110a1bd9 }
+    .image-viewer img { display: block; max-height: 90dvh; object-fit: contain; cursor: zoom-out }
+    .image-viewer button {
+        position: fixed;
+        top: 12px;
+        right: 14px;
+        background: var(--surface);
+        color: var(--ink);
+        z-index: 1;
+    }
+    @media (max-width: 960px) {
+        .article-page { display: block; max-width: 775px; margin-inline: auto }
+        .toc { position: static; padding-block: 14px; border-bottom: 1px solid var(--line) }
+        nav { max-height: 45dvh; margin: 12px 0 5px }
+        .byline { margin-top: 25px }
+        .article-top { padding-bottom: 23px }
+    }
+</style>

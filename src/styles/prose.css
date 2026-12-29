@@ -1,0 +1,126 @@
+.prose {
+    margin: 36px 0 62px;
+    font-size: 17px;
+    line-height: 2;
+}
+.prose > :first-child { margin-top: 0 }
+.prose :is(h2,h3,h4,h5,h6) { margin: 2em 0 .75em; line-height: 1.55 }
+.prose h2 { font-size: 1.6em; letter-spacing: .01em }
+.prose h3 { font-size: 1.32em }
+.prose h4 { font-size: 1.13em }
+.prose p { margin-block: 1.15em }
+.prose a { color: var(--purple); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: .23em }
+.prose a:hover { text-decoration-color: currentColor }
+.prose strong { color: var(--ink) }
+.prose hr { border: none; border-top: 1px solid var(--line); margin: 2em 0 }
+.prose :is(ul,ol) { padding-left: 1.45em }
+.prose li { margin-block: .5em }
+.prose li::marker { color: var(--purple) }
+.prose blockquote {
+    margin: 1.6em 0;
+    padding: .85em 1.35em;
+    border-left: 3px solid var(--gold);
+    font-size: .96em;
+    background: var(--tint);
+}
+.prose blockquote > :first-child { margin-top: 0 }
+.prose blockquote > :last-child { margin-bottom: 0 }
+.prose img { display: block; margin: 1.8em auto; border-radius: 5px; outline: 1px solid var(--line) }
+.prose img[role=button] { cursor: zoom-in }
+.prose img[role=button]:focus-visible { outline: 2px solid var(--focus) }
+.prose p:has(> img + img) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+.prose p:has(> img + img) img { max-width: calc(50% - 7px); min-width: 0; margin: 10px 0 }
+.prose table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: .9em;
+    line-height: 1.75;
+    border-collapse: collapse;
+    margin-block: 2em;
+}
+.prose :is(th,td) {
+    padding: .65em .95em;
+    border: 1px solid var(--line);
+    text-align: left;
+    overflow-wrap: normal;
+}
+.prose th { color: var(--ink); background: var(--tint) }
+.prose table em { font-style: normal }
+.prose table :is(td,th):first-child { white-space: nowrap }
+.prose .katex { font-size: 1.08em; overflow-wrap: normal }
+.prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: .8em .1em;
+    margin-block: 1.25em;
+}
+.prose .katex-display > .katex { min-width: max-content }
+.prose .eqno { display: flex; align-items: center; justify-content: space-between; gap: 1em }
+.prose :not(pre) > code {
+    padding: .14em .32em;
+    border-radius: 4px;
+    background: var(--tint);
+    color: var(--purple);
+    font: .9em/1.6 var(--mono);
+}
+.prose pre {
+    margin: 24px 0;
+    padding: 20px;
+    overflow-x: auto;
+    background: #211c2e;
+    color: #eeeaf5;
+    font: 14px/1.75 var(--mono);
+    tab-size: 4;
+    border-radius: 8px;
+}
+.prose pre code { font: inherit }
+.prose :is(pre,table,.katex-display):focus-visible { outline-offset: -2px }
+.code-block { margin: 1.8em 0; border-radius: 9px; overflow: hidden; background: #211c2e }
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 18px;
+    background: #302a40;
+    color: #d9cfe7;
+    font-size: 13px;
+}
+.code-lang { font: 14px var(--mono); color: #f5ce82 }
+.code-copy-button { color: #dfd7ed; padding-block: 3px }
+.code-copy-button:hover { color: white }
+.code-block pre { border-radius: 0; margin: 0; padding: 15px 0 18px }
+.code-block .hljs { display: block; width: max-content; min-width: 100% }
+.code-line { display: flex; padding-right: 1.45em }
+.code-line:hover { background-color: #ffffff0a }
+.code-line-number {
+    width: 4.4em;
+    padding-right: 1.45em;
+    flex: none;
+    color: #9f93b2;
+    user-select: none;
+    text-align: right;
+}
+.hljs-comment, .hljs-quote { color: #aaa0bd; font-style: italic }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #d5a2ff }
+.hljs-type, .hljs-built_in, .hljs-title.class_ { color: #8cd6d6 }
+.hljs-title.function_, .hljs-function .hljs-title { color: #aacdff }
+.hljs-number, .hljs-attr, .hljs-property, .hljs-symbol { color: #ffd58c }
+.hljs-string { color: #b7dc9b }
+.hljs-meta { color: #f8aec8 }
+
+@media (max-width: 660px) {
+    .prose { font-size: 16px; margin-top: 27px; line-height: 1.9 }
+    .prose h2 { font-size: 1.4em }
+    .prose h3 { font-size: 1.2em }
+    .prose pre { font-size: 13px }
+    .code-line-number { width: 3.5em; padding-right: 1em }
+    .prose :is(th,td) { padding: .4em .6em }
+    .prose .katex-display { font-size: .95em }
+}

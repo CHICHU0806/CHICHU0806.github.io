@@ -1,0 +1,9 @@
+---
+import Archive from '../../../components/Archive.astro'
+import { seriesIds } from '../../../data/series'
+
+export function getStaticPaths() {
+    return seriesIds.map(id => ({ params: { id }, props: { id } }))
+}
+---
+<Archive active={Astro.props.id} />

@@ -1,0 +1,17 @@
+---
+import { site } from '../data/site'
+import Icon from './Icon.astro'
+---
+<div class="contacts">
+    {site.links.map(({ label, href }) => (
+        <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">
+            {label}<Icon name="diagonal" size={12} />
+        </a>
+    ))}
+</div>
+<style>
+    .contacts { display: flex; flex-wrap: wrap; gap: 10px 26px }
+    a { display: inline-flex; align-items: center; gap: 4px; padding-block: 6px }
+    a :global(svg) { opacity: .65; transition: transform .2s ease }
+    a:hover :global(svg) { transform: translate(2px, -2px) }
+</style>

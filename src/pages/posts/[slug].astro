@@ -1,0 +1,56 @@
+---
+import Article from '../../layouts/Article.astro'
+import { getLinkedContent, groupBySeries, type Post, type Project } from '../../lib/content'
+import { entryUrl } from '../../lib/links'
+import Icon from '../../components/Icon.astro'
+import ProjectList from '../../components/ProjectList.astro'
+import SectionHead from '../../components/SectionHead.astro'
+
+export async function getStaticPaths() {
+    const { posts, projectsByPost } = await getLinkedContent()
+    return Object.values(groupBySeries(posts)).flatMap(group =>
+        group.map((post, index) => ({
+            params: { slug: post.id },
+            props: {
+                post,
+                previous: group[index - 1],
+                next: group[index + 1],
+                related: projectsByPost.get(post) ?? [],
+            },
+        }))
+    )
+}
+
+interface Props { post: Post; previous?: Post; next?: Post; related: Project[] }
+const { post, previous, next, related } = Astro.props
+---
+<Article entry={post}>
+    {(previous || next) && (
+        <nav aria-label="同系列阅读">
+            {previous && (
+                <a href={entryUrl(previous)} rel="prev">
+                    <span><Icon name="left" size={16} /> 同系列上一篇</span>{previous.data.title}
+                </a>
+            )}
+            {next && (
+                <a href={entryUrl(next)} rel="next">
+                    <span>同系列下一篇 <Icon name="right" size={16} /></span>{next.data.title}
+                </a>
+            )}
+        </nav>
+    )}
+    {related.length > 0 && (
+        <section data-related>
+            <SectionHead title="相关项目" />
+            <ProjectList projects={related} heading="h3" />
+        </section>
+    )}
+</Article>
+
+<style>
+    section { margin-top: 54px }
+    nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px; margin-top: 40px }
+    nav a { display: block; max-width: 32em; font-weight: 600 }
+    nav a[rel=next] { text-align: right; margin-left: auto }
+    nav span { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-bottom: 6px }
+</style>

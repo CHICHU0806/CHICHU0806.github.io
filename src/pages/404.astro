@@ -1,0 +1,12 @@
+---
+import Site from '../layouts/Site.astro'
+import { url } from '../lib/links'
+import Icon from '../components/Icon.astro'
+---
+<Site title="页面不存在" noindex>
+    <section class="page-head">
+        <h1>404</h1>
+        <p>没有找到这一页。可以搜索关键词，或返回首页继续浏览。</p>
+    </section>
+    <a class="action" href={url()}><Icon name="left" />返回首页</a>
+</Site>

@@ -1,0 +1,33 @@
+---
+import Site from '../layouts/Site.astro'
+import ContactLinks from '../components/ContactLinks.astro'
+import { url } from '../lib/links'
+import { site } from '../data/site'
+---
+<Site title="关于">
+    <header class="page-head">
+        <h1>关于我</h1>
+    </header>
+    <article>
+        <p class="lead">我是 <strong>{site.name}</strong>，重庆大学 2024 级人工智能专业学生。</p>
+        <p>我在 RoboMaster 千里战队做机器人电控。2025 赛季是队员，2026 赛季担任电控组组长。</p>
+        <p>运动控制入门玩家，嵌入式苦手。对六轴机械臂的运动控制感兴趣，也想在打好传统运控基础后，试试强化学习。</p>
+        <p>
+            这里放着我给队里写的<a href={url('posts/')}>电控教程</a>和一些<a href={url('projects/')}>项目记录</a>。
+            如果你在复现时遇到问题，或者发现我哪里写错了，欢迎来找我聊聊。
+        </p>
+        <section>
+            <h2 class="display">联系我</h2>
+            <ContactLinks />
+        </section>
+    </article>
+</Site>
+<style>
+    .page-head { margin-bottom: 36px }
+    article { max-width: 710px }
+    p { margin-top: 19px; font-size: clamp(16px, 1.6vw, 18px); line-height: 2 }
+    .lead { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.6; color: var(--ink) }
+    a { margin-inline: 3px; color: var(--purple); border-bottom: 1px solid var(--gold) }
+    section { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line) }
+    h2 { font-size: 26px; margin-bottom: 12px }
+</style>
